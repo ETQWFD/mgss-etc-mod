@@ -1,1 +1,11 @@
-{"tag_name": "v17.2.1-etc.6", "name": "猛鬼宿舍 17.2.1 ETC修改版 v6", "assets": [{"name": "mgss-17.2.1-etc-v6.apk", "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.6/mgss-17.2.1-etc-v6.apk"}]}
+{
+  "tag_name": "v17.2.1-etc.7",
+  "name": "猛鬼宿舍 17.2.1 ETC修改版 v7",
+  "notes": "修复覆盖安装后旧缓存哈希不一致导致的加载游戏失败；启动自动清理旧appCache，保留本地账号和存档。",
+  "assets": [
+    {
+      "name": "mgss-17.2.1-etc-v7.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.7/mgss-17.2.1-etc-v7.apk"
+    }
+  ]
+}
