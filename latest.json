@@ -1,11 +1,11 @@
 {
-  "tag_name": "v17.2.1-etc.9",
-  "name": "猛鬼宿舍 17.2.1 ETC修改版 v9",
-  "notes": "修复覆盖安装后加载失败（重写完整filetable条目表）；新增悬浮窗运行日志/崩溃日志自动复制/复制按钮与开发者邮箱；建筑/黑市列表居中自适应缩放；黑市27种隐藏道具解锁并解除数量上限；修勾魔盒每次开启弹出全部14种奖励自选并真实生效，每局使用次数上限可自定义突破；全建筑产速统一倍率对所有金币/闪电建筑生效；新增商店页全部商品价格修改并每秒自动保存；修复下一局地图覆盖真正生效；玩家/猎梦者移速、穿墙、无敌、无限血面板完善。",
+  "tag_name": "v17.2.1-etc.10",
+  "name": "猛鬼宿舍 17.2.1 ETC修改版 v10",
+  "notes": "v10：修复局内空值崩溃(Sa.yse/Sa.nab)；重写穿墙按真实地图边界夹紧（含猎梦者模式）；商店支持改金币价格+拥有数量，新增道具页可改6种特殊道具/6种角色碎片/7种猎梦皮肤；主界面新增联机模式按钮与联机大厅（选玩家/选物资/数量/确认发送/收件箱领取）；检查更新升级版本比较与备用地址。",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v9.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.9/mgss-17.2.1-etc-v9.apk"
+      "name": "mgss-17.2.1-etc-v10.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.10/mgss-17.2.1-etc-v10.apk"
     }
   ]
 }
