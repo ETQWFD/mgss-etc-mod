@@ -1,0 +1,11 @@
+{
+  "tag_name": "v17.2.1-etc.19",
+  "name": "猛鬼宿舍 17.2.1 ETC修改版 v19（崩溃修复 + UDP联机同步开局 + 更新弹窗修复）",
+  "notes": "猛鬼宿舍 17.2.1 ETC 修改版 v19（崩溃修复 + UDP 联机同步开局 + 更新弹窗修复）\n\n【崩溃修复】\n1. 修复黑市/建造菜单 TypeError: Cannot read property 'sourceWidth' of undefined：ncg/dpl 对未加载 source 的图标安全跳过；黑市 watchtower_1 图标回退到 build/watchtower.png，不再崩溃。\n2. 修复猎梦者血条 TypeError: Cannot read property 'pos' of undefined：ts.wcm 的 ldn 判空；applyHunterLive/applyPlayerLive/setHunterLevel 仅在 ldn 就绪后写入血条，不再闪退。\n\n【联机大厅（TCP 改 UDP）】\n3. 原生联机全面改为 UDP 47600：UDP 广播+同网段单播探测房号、UDP 心跳、状态广播、超时清理。已用双 JVM 真实 UDP 回环测试房主/加入/指定猎梦者/开局同步全链路通过。\n4. 房主创建房间默认房主本人为猎梦者；房主未选择时不再随机/空白，指定其他成员则该成员为猎梦者，其余为玩家。\n5. 房主点击『开始对局』后通过 UDP 广播 START + STATE 同步全员：成员端按指定身份自动一起进入对局，修复玩家加入后无法进入游戏的问题；仅房主可开始。\n6. 联机按钮尾部的异常符号已修复；所有 TCP 文案改 UDP。\n\n【更新弹窗】\n7. 修复已安装新版仍反复弹更新弹窗：每次成功解析 latest.json 都写入检查时间；记录已提示版本 tag 防止重复弹；请求加入 ?t= 缓存破坏参数；版本号升级为 v19。\n\n【孙小美不能死模式】\n8. 修复该模式下玩家被错误当成天使实体导致无敌/血量保护失效，以及被孙婆婆吸走后直接判负的问题：仅伥鬼/天使模式才使用天使实体；增加孙小美守护，跳过 CanotDie 模式的误淘汰与失败结算。\n\n【显示全模式】\n9. 『一键显示所有模式』增加内存+双存储持久化并持续维持入口显示，不再自动关闭。\n\n其他：保留 v17/v18 全部修复（全服排行榜真实同步、原生浏览器提交、拆除返钱、无限建造、黑市重复使用、箱神秒切、UI 重构等）。修改人 ETC，邮箱 2416444244@qq.com，原作者保留全部版权。",
+  "assets": [
+    {
+      "name": "mgss-17.2.1-etc-v19.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.19/mgss-17.2.1-etc-v19.apk"
+    }
+  ]
+}
