@@ -1,0 +1,11 @@
+{
+  "tag_name": "v17.2.1-etc.18",
+  "name": "猛鬼宿舍 17.2.1 ETC修改版 v18（全服排行榜真实同步）",
+  "notes": "猛鬼宿舍 17.2.1 ETC 修改版 v18\n\n【全服排行榜真实显示修复】\n1. 修复点击“提交今日成绩”后 GitHub 提交页打不开的问题：新增 Android 原生 ACTION_VIEW 调起系统浏览器（demo.EtcInput.openUrl），同时继续复制完整 JSON 作为兜底。\n2. 修复注册后不上全服榜：新账号注册并进入游戏后自动发起一次今日全服榜同步，直接打开预填好的 GitHub Issue 提交页；提交后客户端每 8 秒自动刷新，直到你的账号真实写入全服榜。\n3. 打开排行榜默认进入「仓库榜（全服）」，不再只显示本机榜。\n4. 全服榜同时读取 leaderboard/current.json 与 accounts/index.json：已注册/已同步玩家即使今日尚未提交成绩，也会以「已注册·待提交」显示给所有玩家，不再出现“注册了但别人看不到”。\n5. 榜单人数显示改为“今日入榜 X 人 · 已注册账号 Y 人”；自己未同步时给出明确提示。\n6. 已通过仓库 Actions 实测写入玩家 et 的提交，全服榜接口、去重合并、accounts/et.json 与 accounts/index.json 同步均正常。\n7. 已包含 v17 全部修复：对局 pos 崩溃、猎梦者抽搐/权限隔离、古井/鬼推磨/石头拆除返钱、无限建造、黑市重复使用、箱神秒切、悬浮窗与魔盒自选 UI 重构、黑市/商店批量设定、显示全模式持久化、联机按钮与联机功能隔离、自动检测更新。\n\n说明：APK 不内置任何 GitHub Token；提交页使用玩家自己的 GitHub 账号点一次 Create/Submit，仓库 Actions 自动校验入榜。修改人 ETC，邮箱 2416444244@qq.com。",
+  "assets": [
+    {
+      "name": "mgss-17.2.1-etc-v18.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.18/mgss-17.2.1-etc-v18.apk"
+    }
+  ]
+}
