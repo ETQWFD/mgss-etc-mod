@@ -57,7 +57,9 @@ jobs:
           uid = clean(e.get('id'), 16)
           nick = clean(e.get('nick'), 16) or uid
           region = clean(e.get('region'), 20) or '未设置'
-          avatar = clean(e.get('avatar'), 4) or '🐱'
+          avatar = clean(e.get('avatar'), 24) or 'pGame_0_0'
+          if not (re.match(r'^pGame_[0-5]_[0-6]$', avatar) or len(avatar) <= 4):
+              avatar = 'pGame_0_0'
           if not re.match(r'^[A-Za-z0-9_]{1,16}$', uid):
               fail('账号 ID 不合法（仅允许1-16位字母/数字/下划线）。')
           try:
@@ -107,6 +109,40 @@ jobs:
           with open(path, 'w', encoding='utf-8') as f:
               json.dump(data, f, ensure_ascii=False, indent=2)
               f.write('\n')
+          # 云端账号公开资料（不保存密码与存档）：注册/提交成绩后自动同步，可供其他设备查看与查重。
+          os.makedirs('accounts', exist_ok=True)
+          acct_path = 'accounts/' + uid + '.json'
+          existing_acct = {}
+          try:
+              with open(acct_path, encoding='utf-8') as f:
+                  existing_acct = json.load(f) or {}
+          except Exception:
+              existing_acct = {}
+          acct_obj = {
+              'id': uid,
+              'nick': nick,
+              'region': region,
+              'avatar': avatar,
+              'updatedAt': now.strftime('%Y-%m-%dT%H:%M:%S+08:00'),
+              'createdAt': existing_acct.get('createdAt') or now.strftime('%Y-%m-%dT%H:%M:%S+08:00'),
+              'source': 'ETC APP cloud sync'
+          }
+          with open(acct_path, 'w', encoding='utf-8') as f:
+              json.dump(acct_obj, f, ensure_ascii=False, indent=2)
+              f.write('\n')
+          idx_path = 'accounts/index.json'
+          try:
+              with open(idx_path, encoding='utf-8') as f:
+                  idx_data = json.load(f) or {}
+          except Exception:
+              idx_data = {}
+          idx_list = idx_data.get('accounts') if isinstance(idx_data.get('accounts'), list) else []
+          idx_list = [x for x in idx_list if isinstance(x, dict) and str(x.get('id')) != uid]
+          idx_list.append({'id': uid, 'nick': nick, 'region': region, 'avatar': avatar, 'updatedAt': acct_obj['updatedAt']})
+          idx_list.sort(key=lambda x: str(x.get('id', '')))
+          with open(idx_path, 'w', encoding='utf-8') as f:
+              json.dump({'updatedAt': acct_obj['updatedAt'], 'accounts': idx_list[:500]}, f, ensure_ascii=False, indent=2)
+              f.write('\n')
           print('accepted:', uid, 'score=', score, 'rank entries=', len(merged))
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
               f.write('ok=true\n')
@@ -117,7 +153,7 @@ jobs:
         run: |
           git config user.name "etc-leaderboard-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add leaderboard/current.json
+          git add leaderboard/current.json accounts
           if git diff --cached --quiet; then
             echo "no change"
             exit 0
