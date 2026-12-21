@@ -1,0 +1,146 @@
+name: ETC leaderboard submit
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: etc-leaderboard-write
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    if: startsWith(github.event.issue.title, '[ETC-LEADERBOARD]')
+    runs-on: ubuntu-latest
+    env:
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+      ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate and merge entry
+        id: ingest
+        run: |
+          python3 - <<'PY'
+          import json, re, os, datetime, subprocess, sys
+          body = os.environ.get('ISSUE_BODY') or ''
+          issue_no = os.environ.get('ISSUE_NUMBER')
+          author = os.environ.get('ISSUE_AUTHOR')
+          def fail(msg):
+              print('REJECT:', msg)
+              with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+                  f.write('ok=false\n')
+                  f.write('msg=' + msg.replace('\n', ' ')[:500] + '\n')
+              sys.exit(0)
+          m = re.search(r'```json\s*(\{.*?\})\s*```', body, re.S)
+          if not m:
+              fail('未找到 ```json 代码块，请重新从 APK 排行榜点击“提交我的今日成绩”生成内容。')
+          try:
+              e = json.loads(m.group(1))
+          except Exception as ex:
+              fail('JSON 解析失败：' + str(ex))
+          if not isinstance(e, dict):
+              fail('提交内容格式不正确。')
+          cst = datetime.timezone(datetime.timedelta(hours=8))
+          now = datetime.datetime.now(cst)
+          today = now.strftime('%Y-%m-%d')
+          def clean(v, maxlen):
+              v = str(v if v is not None else '')
+              v = re.sub(r'[\x00-\x1f\x7f`<>]', '', v).strip()
+              return v[:maxlen]
+          uid = clean(e.get('id'), 16)
+          nick = clean(e.get('nick'), 16) or uid
+          region = clean(e.get('region'), 20) or '未设置'
+          avatar = clean(e.get('avatar'), 4) or '🐱'
+          if not re.match(r'^[A-Za-z0-9_]{1,16}$', uid):
+              fail('账号 ID 不合法（仅允许1-16位字母/数字/下划线）。')
+          try:
+              score = int(e.get('score', 0))
+              level = int(e.get('level', 1))
+          except Exception:
+              fail('积分或等级不是整数。')
+          if score < 0 or score > 10**15:
+              fail('积分超出允许范围。')
+          if level < 1 or level > 10**9:
+              fail('等级超出允许范围。')
+          sub_date = clean(e.get('date'), 10)
+          if sub_date and sub_date != today:
+              fail('提交日期不是今日（北京时间 ' + today + '），每日 00:00 已重置，请重新打开游戏提交今日成绩。')
+          path = 'leaderboard/current.json'
+          try:
+              with open(path, encoding='utf-8') as f:
+                  data = json.load(f)
+          except Exception:
+              data = {}
+          if data.get('date') != today:
+              data = {'date': today, 'resetsAt': 'Asia/Shanghai 00:00', 'updatedAt': '', 'entries': []}
+          entries = data.get('entries') if isinstance(data.get('entries'), list) else []
+          entries = [x for x in entries if isinstance(x, dict)]
+          entry = {
+              'id': uid,
+              'nick': nick,
+              'region': region,
+              'avatar': avatar,
+              'level': level,
+              'score': score,
+              'date': today,
+              'submittedBy': author,
+              'issue': int(issue_no),
+              'ts': int(now.timestamp() * 1000)
+          }
+          merged = [x for x in entries if str(x.get('id')) != uid]
+          merged.append(entry)
+          merged.sort(key=lambda x: (-int(x.get('score', 0) or 0), -int(x.get('level', 1) or 1), str(x.get('nick', ''))))
+          merged = merged[:200]
+          data = {
+              'date': today,
+              'resetsAt': 'Asia/Shanghai 00:00',
+              'updatedAt': now.strftime('%Y-%m-%dT%H:%M:%S+08:00'),
+              'entries': merged
+          }
+          with open(path, 'w', encoding='utf-8') as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+              f.write('\n')
+          print('accepted:', uid, 'score=', score, 'rank entries=', len(merged))
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+              f.write('ok=true\n')
+              f.write('msg=已入榜：' + nick + ' · 地区 ' + region + ' · Lv.' + str(level) + ' · 今日积分 ' + str(score) + '（' + today + '）\n')
+          PY
+      - name: Commit entry with rebase retry
+        if: steps.ingest.outputs.ok == 'true'
+        run: |
+          git config user.name "etc-leaderboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add leaderboard/current.json
+          if git diff --cached --quiet; then
+            echo "no change"
+            exit 0
+          fi
+          git commit -m "leaderboard: submit #${ISSUE_NUMBER}"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin "${GITHUB_REF_NAME:-main}" && git push origin "HEAD:${GITHUB_REF_NAME:-main}"; then
+              exit 0
+            fi
+            sleep $((i * 2))
+          done
+          echo "push failed"
+          exit 1
+      - name: Comment and close issue
+        if: always()
+        env:
+          OK: ${{ steps.ingest.outputs.ok }}
+          MSG: ${{ steps.ingest.outputs.msg }}
+        run: |
+          if [ "$OK" = "true" ]; then
+            gh issue comment "$ISSUE_NUMBER" --body "✅ ETC 排行榜已处理：$MSG"
+            gh issue close "$ISSUE_NUMBER" --reason completed
+          else
+            gh issue comment "$ISSUE_NUMBER" --body "❌ 未能入榜：${MSG:-处理失败，请稍后重新提交。}"
+            gh issue close "$ISSUE_NUMBER" --reason "not planned"
+          fi

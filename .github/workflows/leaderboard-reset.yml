@@ -1,0 +1,51 @@
+name: Reset ETC leaderboard daily
+
+on:
+  schedule:
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: etc-leaderboard-write
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Reset leaderboard entries (Asia/Shanghai 00:00)
+        run: |
+          python3 - <<'PY'
+          import json, datetime, os
+          cst = datetime.timezone(datetime.timedelta(hours=8))
+          now = datetime.datetime.now(cst)
+          path = 'leaderboard/current.json'
+          data = {
+              'date': now.strftime('%Y-%m-%d'),
+              'resetsAt': 'Asia/Shanghai 00:00',
+              'updatedAt': now.strftime('%Y-%m-%dT%H:%M:%S+08:00'),
+              'entries': []
+          }
+          os.makedirs('leaderboard', exist_ok=True)
+          with open(path, 'w', encoding='utf-8') as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+              f.write('\n')
+          print('reset date:', data['date'])
+          PY
+      - name: Commit reset
+        run: |
+          git config user.name "etc-leaderboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add leaderboard/current.json
+          if git diff --cached --quiet; then
+            echo "leaderboard already reset"
+          else
+            git commit -m "leaderboard: daily reset (Asia/Shanghai 00:00)"
+            git pull --rebase origin "${GITHUB_REF_NAME:-main}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME:-main}"
+          fi
