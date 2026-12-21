@@ -1,6 +1,19 @@
 {
   "date": "2026-12-21",
   "resetsAt": "Asia/Shanghai 00:00",
-  "updatedAt": "2026-12-21T18:35:32+08:00",
-  "entries": []
+  "updatedAt": "2026-12-21T18:36:26+08:00",
+  "entries": [
+    {
+      "id": "etctest",
+      "nick": "测试玩家",
+      "region": "广东 梅州",
+      "avatar": "🐱",
+      "level": 1,
+      "score": 1,
+      "date": "2026-12-21",
+      "submittedBy": "ETQWFD",
+      "issue": 1,
+      "ts": 1797849386654
+    }
+  ]
 }
