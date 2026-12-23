@@ -1,24 +1,25 @@
 {
-  "tag_name": "v17.2.1-etc.27",
-  "name": "猛鬼宿舍 ETC 修改版 v27（黑市修复+魔盒自选+床门99级）",
-  "notes": "修复 Normal 黑市页签条件写反、黑市/魔盒道具查不到配置、黑市存档补齐、原版开盒与自选、床门99级贴图；配套驱动器 v1.3.0 一键直启",
+  "tag_name": "v17.2.1-etc.28",
+  "name": "猛鬼宿舍 ETC 修改版 v28（修复无限升级/undefined/真实等级贴图/原版黑市/魔盒182项）",
+  "notes": "修复门/床/建筑无限升级、升级面板 undefined、假等级“极14/极15”与错误贴图：严格按原版真实等级上限（普通门13/噩梦门15、床10、建筑按配置表）；门14/15与床10恢复原版贴图；黑市恢复原版27项；魔盒扩充至182项合法原版物品；悬浮修改器等级校验。配套驱动器 v2.0.2（主题闪退修复+自定义包名保存+内嵌v28）。",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v27.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.27/mgss-17.2.1-etc-v27.apk"
+      "name": "mgss-17.2.1-etc-v28.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.28/mgss-17.2.1-etc-v28.apk"
     }
   ],
-  "version": "v27",
-  "tag": "v17.2.1-etc.27",
-  "apk": "mgss-17.2.1-etc-v27.apk",
-  "md5": "ace52876d4498fee7d869307d8967bb7",
+  "version": "v28",
+  "tag": "v17.2.1-etc.28",
+  "apk": "mgss-17.2.1-etc-v28.apk",
+  "md5": "be9e0d5e88fe18691af4f7963f3d5d2f",
+  "size": 58599947,
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.0.0.apk",
+    "name": "mgss-levi-driver-v2.0.2.apk",
     "tag": "driver-v2",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.0.0.apk",
-    "md5": "2546fefe5381648adc506cac53019ec2",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.0.2.apk",
+    "md5": "7cbc19db89e63b53c86610fccff7ee27",
     "size": 27641706,
-    "notes": "LeviLauncher 式进程内启动：内嵌 ETC v27 核心，从官方原版抽取 liblayaair.so/libc++_shared.so，不 root、不重打包、不装克隆、官方原版共存",
-    "cdn_url": "https://aka.doubaocdn.com/s/CRqXjPPIyY"
+    "notes": "v2.0.2：修复 EMUI 复用 Activity 的 hwc/hnc-theme 覆盖 AppCompat 主题导致的启动闪退；修复自定义包名保存与重启回显；内嵌 ETC v28 核心；LeviLauncher 式进程内加载官方 liblayaair.so/libc++_shared.so，不 root、不重打包官方、不装克隆、官方原版共存",
+    "cdn_url": "https://aka.doubaocdn.com/s/ouIG9miS2n"
   }
 }
