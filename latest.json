@@ -18,6 +18,7 @@
     "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.0.0.apk",
     "md5": "2546fefe5381648adc506cac53019ec2",
     "size": 27641706,
-    "notes": "LeviLauncher 式进程内启动：内嵌 ETC v27 核心，从官方原版抽取 liblayaair.so/libc++_shared.so，不 root、不重打包、不装克隆、官方原版共存"
+    "notes": "LeviLauncher 式进程内启动：内嵌 ETC v27 核心，从官方原版抽取 liblayaair.so/libc++_shared.so，不 root、不重打包、不装克隆、官方原版共存",
+    "cdn_url": "https://aka.doubaocdn.com/s/CRqXjPPIyY"
   }
 }
