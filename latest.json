@@ -1,25 +1,25 @@
 {
-  "tag_name": "v17.2.1-etc.28",
-  "name": "猛鬼宿舍 ETC 修改版 v28（修复无限升级/undefined/真实等级贴图/原版黑市/魔盒182项）",
-  "notes": "修复门/床/建筑无限升级、升级面板 undefined、假等级“极14/极15”与错误贴图：严格按原版真实等级上限（普通门13/噩梦门15、床10、建筑按配置表）；门14/15与床10恢复原版贴图；黑市恢复原版27项；魔盒扩充至182项合法原版物品；悬浮修改器等级校验。配套驱动器 v2.0.2（主题闪退修复+自定义包名保存+内嵌v28）。",
+  "tag_name": "v17.2.1-etc.29",
+  "name": "猛鬼宿舍 ETC 修改版 v29（官方账号/官方隐私协议 + 去广告与修改器保留）",
+  "notes": "v29：直接进程加载模式使用官方账号系统与官方隐私/许可协议，不再显示 ETC 本地登录页、不替换协议文本；保留去广告、ETC 悬浮修改器、原版真实等级上限、原版黑市27项、魔盒182项；关闭启动自动更新弹窗；驱动 v2.1.0 补齐宿主 configChanges/windowSoftInputMode，修复华为/EMUI 白屏与输入法重建。",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v28.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.28/mgss-17.2.1-etc-v28.apk"
+      "name": "mgss-17.2.1-etc-v29.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.29/mgss-17.2.1-etc-v29.apk"
     }
   ],
-  "version": "v28",
-  "tag": "v17.2.1-etc.28",
-  "apk": "mgss-17.2.1-etc-v28.apk",
-  "md5": "be9e0d5e88fe18691af4f7963f3d5d2f",
+  "version": "v29",
+  "tag": "v17.2.1-etc.29",
+  "apk": "mgss-17.2.1-etc-v29.apk",
+  "md5": "c2707084104ed154516a369c31be8b73",
   "size": 58599947,
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.0.2.apk",
+    "name": "mgss-levi-driver-v2.1.0.apk",
     "tag": "driver-v2",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.0.2.apk",
-    "md5": "7cbc19db89e63b53c86610fccff7ee27",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.1.0.apk",
+    "md5": "8cb47b7d6130536989ccee65303c7387",
     "size": 27641706,
-    "notes": "v2.0.2：修复 EMUI 复用 Activity 的 hwc/hnc-theme 覆盖 AppCompat 主题导致的启动闪退；修复自定义包名保存与重启回显；内嵌 ETC v28 核心；LeviLauncher 式进程内加载官方 liblayaair.so/libc++_shared.so，不 root、不重打包官方、不装克隆、官方原版共存",
-    "cdn_url": "https://aka.doubaocdn.com/s/ouIG9miS2n"
+    "notes": "v2.1.0：内嵌 ETC v29 核心；LeviLauncher 式进程内加载官方原版 liblayaair，不 root、不重打包官方、不装克隆；使用官方账号系统与官方隐私/许可协议，不加载 ETC 本地账号、不修改协议；保留去广告与 ETC 悬浮修改器；修复自动更新弹窗遮挡、华为/EMUI 白屏/输入法重建、hwc-theme 主题覆盖闪退；自定义包名持久化",
+    "cdn_url": "https://aka.doubaocdn.com/s/M0dvU3FrPy"
   }
 }
