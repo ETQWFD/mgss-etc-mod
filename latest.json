@@ -1,15 +1,15 @@
 {
-  "tag_name": "v17.2.1-etc.25",
-  "name": "猛鬼宿舍 17.2.1 ETC修改版 v25（修复盲盒点击/aye崩溃/原页签额外盲盒/拆建筑全额返金币闪电/扩充黑市与魔盒池）",
-  "notes": "移除ET外部魔盒，恢复原版开盒；修复黑市溢出与无法使用",
+  "tag_name": "v17.2.1-etc.27",
+  "name": "猛鬼宿舍 ETC 修改版 v27（黑市修复+魔盒自选+床门99级）",
+  "notes": "修复 Normal 黑市页签条件写反、黑市/魔盒道具查不到配置、黑市存档补齐、原版开盒与自选、床门99级贴图；配套驱动器 v1.3.0 一键直启",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v25.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.25/mgss-17.2.1-etc-v25.apk"
+      "name": "mgss-17.2.1-etc-v27.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.27/mgss-17.2.1-etc-v27.apk"
     }
   ],
-  "version": "v26",
-  "tag": "v17.2.1-etc.26",
-  "apk": "mgss-17.2.1-etc-v26.apk",
-  "md5": "b8bcafb02f0284c333eb5d4f06eaccf6"
+  "version": "v27",
+  "tag": "v17.2.1-etc.27",
+  "apk": "mgss-17.2.1-etc-v27.apk",
+  "md5": "ace52876d4498fee7d869307d8967bb7"
 }
