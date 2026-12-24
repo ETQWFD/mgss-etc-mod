@@ -1,25 +1,25 @@
 {
-  "tag_name": "v17.2.1-etc.29",
-  "name": "猛鬼宿舍 ETC 修改版 v29（官方账号/官方隐私协议 + 去广告与修改器保留）",
-  "notes": "v29：直接进程加载模式使用官方账号系统与官方隐私/许可协议，不再显示 ETC 本地登录页、不替换协议文本；保留去广告、ETC 悬浮修改器、原版真实等级上限、原版黑市27项、魔盒182项；关闭启动自动更新弹窗；驱动 v2.1.0 补齐宿主 configChanges/windowSoftInputMode，修复华为/EMUI 白屏与输入法重建。",
+  "tag_name": "v17.2.1-etc.30",
+  "name": "猛鬼宿舍 ETC 修改版 v30（官方账号/官方协议/官方排行榜 + 动态宿主 + 升级修复）",
+  "notes": "v30：彻底停用 ETC 自建账号、自建登录与自建排行榜，官方华为账号授权登录、官方隐私/许可协议、官方排行榜原封保留；去广告奖励直通（门升级视频/免费奖励）；全部建筑与黑科技可重复多建；门可升级到当前版本最高等级（原版表真实上限，含振金门4/5）；摸金校尉开启坟墓二级；悬浮修改器改用实色背景修复透明色发黄；协议与登录弹窗恢复官方原版资源。",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v29.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.29/mgss-17.2.1-etc-v29.apk"
+      "name": "mgss-17.2.1-etc-v30.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.30/mgss-17.2.1-etc-v30.apk"
     }
   ],
-  "version": "v29",
-  "tag": "v17.2.1-etc.29",
-  "apk": "mgss-17.2.1-etc-v29.apk",
-  "md5": "c2707084104ed154516a369c31be8b73",
-  "size": 58599947,
+  "version": "v30",
+  "tag": "v17.2.1-etc.30",
+  "apk": "mgss-17.2.1-etc-v30.apk",
+  "md5": "91f51929913c5e00d2abff78d719ec9f",
+  "size": 58604043,
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.1.0.apk",
+    "name": "mgss-levi-driver-v2.2.0.apk",
     "tag": "driver-v2",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.1.0.apk",
-    "md5": "8cb47b7d6130536989ccee65303c7387",
-    "size": 27641706,
-    "notes": "v2.1.0：内嵌 ETC v29 核心；LeviLauncher 式进程内加载官方原版 liblayaair，不 root、不重打包官方、不装克隆；使用官方账号系统与官方隐私/许可协议，不加载 ETC 本地账号、不修改协议；保留去广告与 ETC 悬浮修改器；修复自动更新弹窗遮挡、华为/EMUI 白屏/输入法重建、hwc-theme 主题覆盖闪退；自定义包名持久化",
-    "cdn_url": "https://aka.doubaocdn.com/s/M0dvU3FrPy"
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.2.0.apk",
+    "md5": "dd22e742f1b2fb098f804d13f4c4cd7a",
+    "size": 27828150,
+    "notes": "v2.2.0：动态宿主重构，启动器 classes.dex 仅 38KB 驱动壳，游戏运行时 classes/assets 放在 assets/etc_runtime.zip，启动时释放私有目录并通过 DexClassLoader + 独立 AssetManager.addAssetPath 在进程内动态加载；liblayaair/libc++ 从已安装官方原版提取；官方账号授权登录/官方协议/官方排行榜；ETC v30 去广告、多建、门最高级、坟墓二级；修复悬浮窗透明色与 LayaCache 清理路径。",
+    "cdn_url": "https://aka.doubaocdn.com/s/uP8af1FxFg"
   }
 }
