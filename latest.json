@@ -1,25 +1,25 @@
 {
-  "tag_name": "v17.2.1-etc.30",
-  "name": "猛鬼宿舍 ETC 修改版 v30（官方账号/官方协议/官方排行榜 + 动态宿主 + 升级修复）",
-  "notes": "v30：彻底停用 ETC 自建账号、自建登录与自建排行榜，官方华为账号授权登录、官方隐私/许可协议、官方排行榜原封保留；去广告奖励直通（门升级视频/免费奖励）；全部建筑与黑科技可重复多建；门可升级到当前版本最高等级（原版表真实上限，含振金门4/5）；摸金校尉开启坟墓二级；悬浮修改器改用实色背景修复透明色发黄；协议与登录弹窗恢复官方原版资源。",
+  "tag_name": "v17.2.1-etc.31",
+  "name": "猛鬼宿舍 ETC 修改版 v31（修复官方账号授权登录卡登录中 + 驱动 v2.2.1）",
+  "notes": "v31：修复驱动版官方账号授权登录一直卡在“登录中”的根因——动态宿主此前用空壳 FrameLayout，官方 Login$3.onSuccess 回调中的 AD.InitHuaWei() 查找 native_view/activity_native1 等广告控件得到 null 抛 NPE，导致 silentSign()/signIn() 永不执行；现改为加载官方 activity_native_express 布局并把游戏视图加入 gameContainer，AD.InitHuaWei 空实现并隐藏广告容器，保留官方 JosApps.init → silentSign → signIn 授权登录、官方隐私协议、官方排行榜；HMS 请求头使用官方包名，onActivityResult 改用公开 Task/AuthAccount 反射；继续保留去广告奖励直通、多建、门最高级、坟墓二级与悬浮修改器。",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v30.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.30/mgss-17.2.1-etc-v30.apk"
+      "name": "mgss-17.2.1-etc-v31.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.31/mgss-17.2.1-etc-v31.apk"
     }
   ],
-  "version": "v30",
-  "tag": "v17.2.1-etc.30",
-  "apk": "mgss-17.2.1-etc-v30.apk",
-  "md5": "91f51929913c5e00d2abff78d719ec9f",
-  "size": 58604043,
+  "version": "v31",
+  "tag": "v17.2.1-etc.31",
+  "apk": "mgss-17.2.1-etc-v31.apk",
+  "md5": "e0bae3af63674059124f303ff877339f",
+  "size": 58599947,
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.2.0.apk",
+    "name": "mgss-levi-driver-v2.2.1.apk",
     "tag": "driver-v2",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.2.0.apk",
-    "md5": "dd22e742f1b2fb098f804d13f4c4cd7a",
-    "size": 27828150,
-    "notes": "v2.2.0：动态宿主重构，启动器 classes.dex 仅 38KB 驱动壳，游戏运行时 classes/assets 放在 assets/etc_runtime.zip，启动时释放私有目录并通过 DexClassLoader + 独立 AssetManager.addAssetPath 在进程内动态加载；liblayaair/libc++ 从已安装官方原版提取；官方账号授权登录/官方协议/官方排行榜；ETC v30 去广告、多建、门最高级、坟墓二级；修复悬浮窗透明色与 LayaCache 清理路径。",
-    "cdn_url": "https://aka.doubaocdn.com/s/uP8af1FxFg"
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.2.1.apk",
+    "md5": "80976213d5c5a3db4d30a43858df33ed",
+    "size": 27885494,
+    "notes": "v2.2.1：修复官方账号授权登录卡“登录中”——GameHostActivity 改为 inflate 官方 activity_native_express 布局，gameView 加入官方 gameContainer，保证 AD.InitHuaWei 所需 native_view/activity_native1 等控件存在；隐藏广告容器并让 AD.InitHuaWei 安全返回；HMS 请求头使用官方包名；onActivityResult 公开类反射接收授权码；保留官方登录/协议/排行榜与 ETC v31 去广告、多建、门最高级、坟墓二级、悬浮修改器。",
+    "cdn_url": "https://aka.doubaocdn.com/s/cS0FZjaksB"
   }
 }
