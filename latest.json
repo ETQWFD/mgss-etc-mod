@@ -1,25 +1,36 @@
 {
-  "tag_name": "v17.2.1-etc.31",
-  "name": "猛鬼宿舍 ETC 修改版 v31（修复官方账号授权登录卡登录中 + 驱动 v2.2.1）",
-  "notes": "v31：修复驱动版官方账号授权登录一直卡在“登录中”的根因——动态宿主此前用空壳 FrameLayout，官方 Login$3.onSuccess 回调中的 AD.InitHuaWei() 查找 native_view/activity_native1 等广告控件得到 null 抛 NPE，导致 silentSign()/signIn() 永不执行；现改为加载官方 activity_native_express 布局并把游戏视图加入 gameContainer，AD.InitHuaWei 空实现并隐藏广告容器，保留官方 JosApps.init → silentSign → signIn 授权登录、官方隐私协议、官方排行榜；HMS 请求头使用官方包名，onActivityResult 改用公开 Task/AuthAccount 反射；继续保留去广告奖励直通、多建、门最高级、坟墓二级与悬浮修改器。",
+  "tag_name": "v17.2.1-etc.33",
+  "name": "猛鬼宿舍 ETC 修改版 v33（免登录·隐藏房亮灯·全模式15级门·全模式黑店）",
+  "notes": "v33：修复隐藏房间开门后仍黑漆漆（清除黑色遮罩并兜底，正常亮灯）；所有模式房门统一原版真实15级门表（振金门4/振金门5）；黑店/黑市全模式强制开启，保留原版27种道具每种9999不扩容；PC版固定480×854竖屏窗口，禁止最大化和全屏。延续免登录直接玩、猎梦者魔盒无限、孙小美不能死/御剑、WASD、防穿墙、隐藏房钥匙、原版等级上限与去广告等修复。",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v31.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.31/mgss-17.2.1-etc-v31.apk"
+      "name": "mgss-17.2.1-etc-v33.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.33/mgss-17.2.1-etc-v33.apk"
     }
   ],
-  "version": "v31",
-  "tag": "v17.2.1-etc.31",
-  "apk": "mgss-17.2.1-etc-v31.apk",
-  "md5": "e0bae3af63674059124f303ff877339f",
-  "size": 58599947,
+  "version": "v33",
+  "tag": "v17.2.1-etc.33",
+  "apk": "mgss-17.2.1-etc-v33.apk",
+  "md5": "0864efeb1663c0cfe2f9d2b4409b5928",
+  "size": 58608139,
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.2.1.apk",
+    "name": "mgss-levi-driver-v2.4.0.apk",
     "tag": "driver-v2",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.2.1.apk",
-    "md5": "80976213d5c5a3db4d30a43858df33ed",
-    "size": 27885494,
-    "notes": "v2.2.1：修复官方账号授权登录卡“登录中”——GameHostActivity 改为 inflate 官方 activity_native_express 布局，gameView 加入官方 gameContainer，保证 AD.InitHuaWei 所需 native_view/activity_native1 等控件存在；隐藏广告容器并让 AD.InitHuaWei 安全返回；HMS 请求头使用官方包名；onActivityResult 公开类反射接收授权码；保留官方登录/协议/排行榜与 ETC v31 去广告、多建、门最高级、坟墓二级、悬浮修改器。",
-    "cdn_url": "https://aka.doubaocdn.com/s/cS0FZjaksB"
+    "version": "v2.4.0",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.4.0.apk",
+    "md5": "399af9f3f6ccd867610fb9a080b0333d",
+    "size": 27893682,
+    "notes": "v2.4.0：内嵌 ETC v33 内核（与核心 APK 逐文件一致），免登录直接玩；修复隐藏房开门后黑漆漆、全模式房门升至15级（振金门5）、黑店/黑市全模式强制开启（保留原版27种道具）；延续防穿墙、隐藏房钥匙、猎梦者魔盒无限、孙小美不能死/御剑、WASD 等修复。",
+    "cdn_url": "https://aka.doubaocdn.com/s/FaI9FNEwif"
+  },
+  "pc_desktop": {
+    "name": "mgss-etc-pc-v1.0.3-win64.zip",
+    "tag": "pc-v1.0.3",
+    "version": "v1.0.3",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.3/mgss-etc-pc-v1.0.3-win64.zip",
+    "md5": "80e935eb44fed250972c8030967fd3a9",
+    "size": 129439414,
+    "notes": "PC 免登录版 v1.0.3（Windows x64 解压即玩）：固定 480×854 竖屏窗口，禁止拖动改大小、最大化和全屏，修复点击放大变横屏；同步隐藏房亮灯、全模式15级门（振金门5）与全模式黑店（原版27项）。",
+    "cdn_url": "https://aka.doubaocdn.com/s/NeQGE9EH2U"
   }
 }
