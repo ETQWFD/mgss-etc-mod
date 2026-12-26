@@ -15,23 +15,23 @@
 
 ## 最新版本
 
-### 安卓核心 v33（免登录）
+### 安卓核心 v34（免登录 · 真实局域网联机）
 
-- 版本：`v17.2.1-etc.33`（`mgss-17.2.1-etc-v33.apk`，58,608,139 B，MD5 `0864efeb1663c0cfe2f9d2b4409b5928`）
-- 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/v17.2.1-etc.33>
-- 更新：隐藏房间开门后亮灯（清除黑色遮罩）；所有模式房门统一原版 15 级门表（振金门4/振金门5）；黑店/黑市全模式强制开启（保留原版 27 种道具、每种 9999）；延续免登录、猎梦者魔盒无限、孙小美不能死/御剑、WASD、防穿墙、隐藏房钥匙、原版等级上限与去广告。
+- 版本：`v17.2.1-etc.34`（`mgss-17.2.1-etc-v34.apk`，229,186,413 B，MD5 `6ba445a2bd593abcf3732b35691776c0`）
+- 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/v17.2.1-etc.34>
+- 更新：内置 Node.js 联机内核，新增真实局域网联机（同一 Wi-Fi 下手机与 PC 互通）；房号 5 位、最多 6 名真人（房主占 1 个名额），真人只当玩家，猎梦者固定 AI，空位自动由 AI 补位；全员准备后房主点击开始，各端自动进入对局并实时同步门/床/猎梦者；真人头顶显示“真人”标签，AI 无标签。延续免登录直接玩、全模式 15 级门、全模式黑店（原版 27 项）、隐藏房亮灯与钥匙、防穿墙、孙小美不能死/御剑、魔盒无限、去广告等修复。
 
-### 驱动器 v2.4.0（内嵌 v33 内核）
+### 驱动器 v2.5.0（内嵌 v34 内核 + Node.js 联机桥接）
 
-- 版本：`17.2.1-v2.4.0`（`mgss-levi-driver-v2.4.0.apk`，27,893,682 B，MD5 `399af9f3f6ccd867610fb9a080b0333d`）
+- 版本：`17.2.1-v2.5.0`（`mgss-levi-driver-v2.5.0.apk`，219,370,112 B，MD5 `28d7de36c8058cb80181b146abe8a94c`）
 - 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/driver-v2>
-- 更新：动态宿主免登录直接启动，内嵌与核心 v33 逐文件一致的 runtime。
+- 更新：动态宿主免登录直接启动，内嵌与核心 v34 逐文件一致的 runtime；增加 nodejs-mobile 原生库（arm64-v8a / armeabi-v7a / x86_64）与 `demo.EtcNodeBridge` 桥接，DexClassLoader 传入宿主原生库目录以便运行时加载 libetcnode.so/libnode.so。
 
-### PC 免登录版 v1.0.3（Windows x64）
+### PC 免登录版 v1.0.4（Windows x64 · 真实局域网联机）
 
-- 版本：`pc-v1.0.3`（`mgss-etc-pc-v1.0.3-win64.zip`，129,439,414 B，MD5 `80e935eb44fed250972c8030967fd3a9`）
-- 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/pc-v1.0.3>
-- 更新：固定 480×854 竖屏窗口，禁止拖动改大小、最大化和全屏，修复点击放大变横屏；同步隐藏房亮灯、全模式 15 级门与全模式黑店。
+- 版本：`pc-v1.0.4`（`mgss-etc-pc-v1.0.4-win64.zip`，140,729,716 B，MD5 `ff99dc1c6cd9726d1395a8c9afc5d5bd`）
+- 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/pc-v1.0.4>
+- 更新：内置 Node.js 联机内核（TCP 45912 / UDP 45913 发现 / 本机控制 45911），新增真实局域网大厅与对局实时同步；可与手机版互通（5 位房号 / 最多 6 真人 / 准备后房主开始 / 自动进局 / 真人标签）；保持固定 480×854 竖屏窗口，禁止最大化与全屏。
 
 ## 历史版本记录
 
