@@ -1,37 +1,38 @@
 {
-  "tag_name": "v17.2.1-etc.35",
-  "name": "猛鬼宿舍 ETC 修改版 v35（猎梦者穿墙/魔盒修复·局域网门与淘汰同步修复）",
-  "notes": "v35 修复版（免登录 · 真实局域网联机增强）：\n\n1. 猎梦者/联盟者穿墙修复：猎梦者模式开启穿墙后，碰撞边界改用猎梦者自己的穿墙开关（不再被玩家页默认关闭的穿墙值拉回），移动时不再卡在墙边来回瞬移/回弹。\n2. 猎梦魔盒（网格）修复：解除原版“最多 3 个技能就不给开”的上限；设置“猎梦魔盒数量”后角标与剩余次数实时刷新，连续开启每次都正常发技能/叠加，不再点开几个就没反应。\n3. 局域网联机修复：\n   - 门开关状态双向实时同步（房主与成员开关门对方都能看到）；\n   - 门血量以房主猎梦者模拟为准，不再被成员端旧值回满/回弹；门升级/换皮由成员上报房主生效；\n   - 门被打破后远端正确隐藏；门被维修/重建后恢复显示（修好不再永远黑着）；\n   - 房主端猎梦者淘汰远端真人时，成员端走原版淘汰结算流程（清床、弹“被猎梦者袭击”结算），不再只消失实体；\n   - 成员离开/掉线后移除“真人”标签并转 AI 托管；房主断开时成员端提示并结束当前联机对局；\n   - 上一局结束后可“返回大厅 · 准备下一局”，保留原房号重新准备开启第二局；\n   - 修复 UDP 局域网发现返回的房主 IP、房间满/加入失败后的状态残留等。\n4. 延续免登录直接玩（不恢复官方登录、不修改协议）、全模式 15 级门（振金门5）、全模式黑店（原版 27 项）、隐藏房亮灯与钥匙、孙小美不能死/御剑、去广告、PC 固定 480×854 竖屏窗口（禁止最大化/全屏）等全部修复。\n\n配套：驱动器 v2.5.1（内嵌同版本 runtime 与 Node.js 联机桥接）、PC 版 v1.0.5。\n说明：iOS 版本需要 macOS + Xcode 与苹果签名证书才能生成可安装 IPA，当前 Linux 构建环境无法真机打包，未提供伪造 IPA。\n",
+  "tag_name": "v17.2.1-etc.36",
+  "name": "猛鬼宿舍 ETC 修改版 v36（真机局域网启动/卡顿/房主同步全面修复·异步 Node 桥接）",
+  "notes": "v36 修复版（免登录 · 真实局域网联机启动/卡顿/房主同步全面修复）：\n\n1. 修复安卓真机点击“创建房间/加入房间”后一直卡在启动内核、长时间无响应、反复点击仍失败：\n   - Node.js 原生桥不再阻塞游戏 JS 主线程：启动内核、创建房间、加入、准备、开始对局全部改为后台异步队列，JNI 立即返回请求号，由轮询取结果；\n   - 对局内高频同步信号（玩家状态 15Hz、房主世界状态 10Hz）改为 fire-and-forget 非阻塞入队，队满丢最旧，后台线程发送，彻底消除每帧同步 HTTP 造成的严重卡顿；\n   - 原生事件流改用纯 Java 回环 raw socket 轮询 /api/poll（绕开 HttpURLConnection / SSE / 系统代理 / 明文策略问题），后台线程 35ms 拉取并合并，单次只回传 28 条且只保留最新一帧快照，避免卡顿后一次性灌入几百帧旧快照；\n   - 新增状态诊断（started / nodeExited / exitCode / pollCursor / loadError / startError），启动失败时直接显示具体原因，不再静默卡死；命令 20 秒超时也会解除 busy 并提示。\n2. 修复房主无法同步 / 局域网联机不可用：\n   - 自动复用 45911 上已运行的本应用内核（避免旧进程/双入口占用端口导致启动失败），若被其他程序占用则自动换空闲控制端口启动；\n   - 网卡排序优化：优先 Wi-Fi / 有线 / 私网 IPv4，避免手机误选蜂窝网卡导致房主地址不可达；\n   - /api/health 增加应用标识；/api/poll 与 /api/room 同步机制保留，进入大厅后主动同步当前房间状态；\n   - Node 自启动增加 ETC_LAN_AUTOSTART 环境变量兜底，确保 nodejs-mobile 下 require.main 判断异常时也能启动。\n3. libetcnode.so 使用 NDK r28 重新编译为 16KB ELF 页对齐（-Wl,-z,max-page-size=16384），Java 层显式预加载 c++_shared / node / etcnode；nativeStart 按官方方式用连续参数缓冲调用 node::Start，并支持传入控制端口。\n4. PC 版 v1.0.6：主进程自动挑选空闲控制端口（默认 45911）并等待 Node 内核 ready 后通过 ?lanPort= 传给界面；同步最新 lan_core.js 与 Web 资源；保持 480×854 固定竖屏窗口、禁止最大化/全屏。\n5. 延续上一版全部修复：猎梦者穿墙不回弹、猎梦魔盒解除 3 技能上限与角标刷新、15 级门（振金门5）、原版 27 项黑店、隐藏房亮灯与钥匙、孙小美不能死/御剑、去广告、免登录直接玩、真实局域网门/血量/真人淘汰/离开转 AI/断线提示/返回大厅开下一局等。\n\n配套：核心 APK v36（versionCode 44）、驱动器 v2.6.0（versionCode 56，内嵌同版本 runtime 与 lan_core.js）、PC 版 v1.0.6（Windows x64）。\n验证：PC Web 双端（Web+Web、Web+模拟原生桥）完成创建/加入/准备/开局/实时快照同步验收，6 人协议容量测试通过（第 7 人拒绝入房）；Android APK 完成静态校验（签名、16KB zipalign、bundle/dex/lan_core 哈希一致）。当前构建环境无 KVM/安卓真机，未做真机实测；若设备为 Android 15+ 16KB 内存页机型，预编译 libnode.so 仍为 4KB 对齐，启动若报 Node 原生库加载失败请反馈 getconf PAGE_SIZE。\niOS 说明：iOS 可安装包必须使用 macOS + Xcode 与 Apple 签发证书（免费 Apple ID 可用 Sideloadly/AltStore 自签，需 7 天续签；自签名不能被普通 iOS 直接信任）。当前为 Linux 构建环境，无 Xcode、无 iOS 工程与苹果签名证书，无法生成真实可安装 IPA，本版不提供伪造 IPA，请按上一轮说明在 macOS 用免费 Apple ID 自签方案安装。\n",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v35.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.35/mgss-17.2.1-etc-v35.apk"
+      "name": "mgss-17.2.1-etc-v36.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.36/mgss-17.2.1-etc-v36.apk"
     }
   ],
-  "version": "v35",
-  "tag": "v17.2.1-etc.35",
-  "apk": "mgss-17.2.1-etc-v35.apk",
-  "md5": "15f2c530d1bfafad8d0dc83eed55fcfc",
-  "size": 229186413,
-  "cdn_url": "https://aka.doubaocdn.com/s/mYvKm36XJB",
+  "version": "v36",
+  "tag": "v17.2.1-etc.36",
+  "apk": "mgss-17.2.1-etc-v36.apk",
+  "md5": "c94492ecbbaaebbf2e6ff85860ba3926",
+  "size": 229202797,
+  "cdn_url": "https://aka.doubaocdn.com/s/3ZpPrEsRhR",
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.5.1.apk",
+    "name": "mgss-levi-driver-v2.6.0.apk",
     "tag": "driver-v2",
-    "version": "v2.5.1",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.5.1.apk",
-    "md5": "ccb5c882542d92683c8c26dbd9376f5a",
+    "version": "v2.6.0",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.0.apk",
+    "md5": "48562578eaaa589a99a352d8397d75fd",
     "size": 219386496,
-    "notes": "v2.5.1：内嵌 v35 内核（与核心 APK 逐文件一致，含最新脚本与 Node.js 联机内核 lan_core.js），修复猎梦者穿墙卡墙回弹、猎梦魔盒 3 技能上限与数量角标实时刷新；修复局域网门开关/门血量权威/门修好恢复显示/远端真人淘汰正确结算/成员离开转 AI/断线提示/返回大厅开下一局；免登录直接启动，延续全模式15级门、全模式黑店（原版27项）、隐藏房亮灯与钥匙、孙小美不能死/御剑、去广告等修复。",
-    "cdn_url": "https://aka.doubaocdn.com/s/vPu4Gkcalz"
+    "notes": "v2.6.0：内嵌 v36 内核（与核心 APK 逐文件一致，含最新脚本与异步桥接 lan_core.js）。Node 启动/命令/信号全部后台异步，修复真机一直启动内核、创建房间失败、对局卡顿与房主不同步；复用已有内核并支持空闲控制端口回退；libetcnode 使用 NDK r28 重新编译为 16KB ELF 对齐；libnode 预编译为 4KB 对齐。延续免登录与全部修复。",
+    "cdn_url": "https://aka.doubaocdn.com/s/arRVh3QTkB"
   },
   "pc_desktop": {
-    "name": "mgss-etc-pc-v1.0.5-win64.zip",
-    "tag": "pc-v1.0.5",
-    "version": "v1.0.5",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.5/mgss-etc-pc-v1.0.5-win64.zip",
-    "md5": "9a30c46529faad552db6da4d920cc10c",
-    "size": 232008155,
-    "notes": "PC 免登录版 v1.0.5（Windows x64 解压即玩）：同步 v35 修复（猎梦者穿墙移动不再卡墙/瞬移回弹；猎梦魔盒解除 3 技能上限、设置数量实时刷新角标、连续开盒技能叠加；局域网门开关双向同步、门血量房主权威不回弹、门修好恢复显示、门升级同步、远端真人淘汰正确弹出结算、成员离开转 AI、房主断开提示并结束对局、返回大厅保留房号再开一局）；内嵌最新 lan_core.js 与 web 资源；保持固定 480×854 竖屏窗口，禁止最大化与全屏；延续免登录、全模式15级门、全模式黑店、隐藏房亮灯与钥匙、孙小美不能死/御剑、WASD 等修复。",
-    "cdn_url": "https://aka.doubaocdn.com/s/xuDD2M0N3r"
-  }
+    "name": "mgss-etc-pc-v1.0.6-win64.zip",
+    "tag": "pc-v1.0.6",
+    "version": "v1.0.6",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.6/mgss-etc-pc-v1.0.6-win64.zip",
+    "md5": "1cb86df4de8688ff46eb2f2408c1d429",
+    "size": 232010089,
+    "notes": "PC 免登录版 v1.0.6（Windows x64 解压即玩）：主进程自动挑选空闲控制端口并等待 Node 内核 ready 后通过 ?lanPort= 传给界面；同步最新 lan_core.js 与 web 资源（异步桥接、/api/poll、网卡排序、活跃房间恢复）；保持固定 480×854 竖屏窗口；延续免登录与 v35 全部修复。",
+    "cdn_url": "https://aka.doubaocdn.com/s/YsoEAwFTmM"
+  },
+  "notes_url": "https://aka.doubaocdn.com/s/iXVTOWSGmu"
 }
