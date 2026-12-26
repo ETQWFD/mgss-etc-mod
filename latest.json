@@ -1,38 +1,38 @@
 {
-  "tag_name": "v17.2.1-etc.37",
-  "name": "猛鬼宿舍 ETC 修改版 v37（联机内核 libc++ 符号修复 · 神秘房间崩溃修复）",
-  "notes": "# 猛鬼宿舍 ETC 修改版 v37（修复联机内核加载失败 + 神秘房间空引用崩溃）\n\nv37 为问题修复版，包含视频与截图反馈的两个崩溃修复，并同步更新核心 APK、驱动器、PC 版与网页版。\n\n## 1. 修复视频中的“联机内核启动失败 / libnode.so 加载失败”\n\n- 现象：点击“创建房间 / 加入房间”后报错：\n  `UnsatisfiedLinkError: dlopen failed: cannot locate symbol \"__emutls_get_address\" referenced by .../lib/arm/libnode.so`\n- 原因：核心 APK 在保留原 LayaNative 的 `libc++_shared.so` 的同时加入了新的 `libnode.so`，原版旧 `libc++_shared.so` 不导出 `__emutls_get_address`，导致 Node 原生库无法加载。\n- 修复：核心 APK 的 `arm64-v8a` 与 `armeabi-v7a` 均替换为 NDK r28 的 `libc++_shared.so`（导出 `__emutls_get_address`），并核验 `liblayaair.so` 所需的原有 libc++ 符号全部存在；`libnode.so / libetcnode.so` 使用 NDK r28 与 16KB zip 对齐。\n\n## 2. 修复截图中的“Cannot set property 'visible' of undefined”\n\n- 现象：进入/开启神秘隐藏房间时弹出 `TypeError: Cannot set property 'visible' of undefined`（`bundle.js` 神秘房间 `sft`）。\n- 原因：神秘房间门锁动画节点 `this.deq` / `this.lpb` 在部分模式/时机尚未创建时即执行 `this.deq.visible = !1`。\n- 修复：`sft()` 对 `deq` / `lpb` 做空值保护；当动画节点不存在时跳过钥匙飞行动画，直接隐藏 `mysteryLock`、执行开门回调 `kxa()`、写入已用钥匙状态并刷新，不再中断游戏或弹错误框。\n\n## 3. 同步更新\n\n- 核心 APK：v37，versionCode 45，versionName 17.2.1（双架构 arm64-v8a / armeabi-v7a，含修复后的 bundle 与 libc++_shared.so）。\n- 驱动器：v2.6.1，versionCode 57，内嵌 v37 runtime 与最新 lan_core.js。\n- PC 免登录版：v1.0.7（Windows x64），同步最新脚本与 Web 资源。\n- 网页完整版：https://etqwfd.github.io/mgss-etc-web/ ，同步 v37 脚本；单机完整，桌面联机可运行仓库内 helper。\n\n## 4. 验证与边界\n\n- 已通过 ELF 符号校验：两个 ABI 的新 `libc++_shared.so` 均导出 `__emutls_get_address`，`libnode.so` 对 `__emutls_get_address` 的未定义引用可解析；`liblayaair.so` 原需符号全部覆盖。\n- 已通过 Node 模拟单测：`deq/lpb` 为空时 `sft()` 不抛异常，隐藏门锁并执行开门回调；JS 语法检查通过；PC Web 浏览器实测可进入对局。\n- 当前构建环境无 KVM / 安卓真机，本轮修复通过静态与模拟验证，尚未在华为真机复测；请安装 v37 后再次点击“局域网联机”验证。\n- 已知边界：`libnode.so` 预编译文件仍为 4KB ELF 页对齐，Android 15+ 16KB 内存页设备仍有加载风险；iOS 无签名证书，不提供伪造 IPA。\n",
+  "tag_name": "v17.2.1-etc.38",
+  "name": "猛鬼宿舍 ETC 修改版 v38（网页无声/卡顿延迟/崩溃/手机触摸修复 · 三端同步更新）",
+  "notes": "# 猛鬼宿舍 ETC 修改版 v38（网页版无声 / 卡顿延迟 / 崩溃 / 手机触摸修复 + 三端同步更新）\n\nv38 针对网页完整版反馈的“卡顿有延迟、没有声音、容易崩溃、手机端有点问题”做完整修复，并同步更新电脑版、手机版（核心 APK + 驱动器）与网页版。v37 的视频联机内核修复与神秘房间崩溃修复全部保留。\n\n## 1. 修复网页版没有声音（含 iframe / 手机浏览器）\n\n- 原因：浏览器自动播放策略会拦截首次 BGM/音效。Laya 的音乐通道只在 `mousedown` 上做一次失败重试，手机触摸（canvas 阻止默认事件后不会合成 mousedown）永远等不到重试；AudioContext 也可能停在 suspended。\n- 修复：`pc_shim.js` 增加 Web 音频解锁层：\n  - 任意 `pointerdown / touchstart / touchend / mousedown / keydown / click` 手势中恢复 `AudioContext.resume()`；\n  - 拦截 `HTMLMediaElement.play()` 被拒绝的 Promise，记录待播元素；首次手势时重新 `play()`；\n  - 记录最近一次 `Laya.SoundManager.playMusic(url, loops)`，若通道未启动或被拦截，手势时重新播放；\n  - 切回前台（`visibilitychange` / `focus`）继续尝试恢复；外层 `iframe` 已带 `allow=\"autoplay\"`。\n- 验证：在 Playwright 手机视口中用拦截脚本模拟“首次播放/ctx.resume 被拒绝”，首次触摸后 `_bgMusic=bgm.wav`、`paused=false`、`currentTime` 正常推进；网页外壳 iframe 内进入对局后 BGM 持续播放，`AudioContext=running`。\n\n## 2. 修复手机网页触摸延迟 / 不灵敏\n\n- 原因：PC 与网页共用 `pc_web`，`pc_shim.js` 此前无条件设置 `__ETC_PC__=true`，导致面向桌面鼠标的拖拽保护（`__etcPcDown`）和 WASD 键盘监听也在手机浏览器生效。\n- 修复：新增 `__ETC_PC_DESKTOP__`，仅在真桌面（Electron / `hover:hover + pointer:fine`）启用鼠标拖拽保护和 WASD 键盘；手机浏览器恢复游戏原始触摸拖拽路径。`pc_shim.js` 仍保留免登录与输入框桥接。\n- 另外为网页加上 `touch-action:none`、禁止双指缩放/长按菜单/下拉刷新（`overscroll-behavior:none`、固定 body），降低手机浏览器滚动与手势延迟。\n\n## 3. 修复联机页无本地助手时卡顿 / 无限重试\n\n- 原因：纯静态网页打开联机大厅时直接连 `http://127.0.0.1:45911/api/events`，并每 1.5 秒无限重连；没有本机 Node helper 时持续刷请求、控制台报错，导致卡顿甚至假死。\n- 修复：\n  - 首次进入联机页先 `GET /api/health`（1.5 秒超时）探测助手；探测失败则不创建 EventSource、不启动重连定时器，只显示两行清晰提示“未检测到本地联机助手：网页版可单机游玩；联机请使用电脑版/安卓版，或在电脑运行 helper 后刷新重试”；\n  - 探测成功才连接 SSE；SSE 连续失败 2 次后关闭并停止重试，点击刷新时重新探测；\n  - `lanCmd` 增加 6 秒超时与失败降级，信号发送在无助手时直接跳过；\n  - `lan_core.js` 的 CORS 响应增加 `Access-Control-Allow-Private-Network: true`，使 HTTPS 的 GitHub Pages 在支持的浏览器中可访问本机 helper。\n- 验证：无 helper 时进入联机页只发出 1 次 `/api/health` 请求，5 秒内无 SSE、无重复请求；启动 helper 后为 `health → events → cmd`，可真实创建房间（房号生成）。\n\n## 4. 修复网页容易崩溃 / 白屏卡死\n\n- WebGL 上下文被手机系统回收（切后台、内存紧张）时自动显示恢复提示并重载页面；15 秒内最多自动恢复 2 次，之后显示“重新加载”按钮，避免无限刷新。\n- 外层网页加载遮罩不再固定 22 秒盲目隐藏导致黑屏：游戏主场景就绪后通过 `postMessage({type:\"etc-game-ready\"})` 通知外壳收起遮罩；加载超过 10 秒显示“重新加载游戏”按钮，30–35 秒兜底隐藏。\n- Service Worker 缓存升级为 `mgss-etc-web-v38-20261226`，静态资源缓存优先，503/502/504/429/网络错误最多重试 5 次。\n- 为网页 iframe 增加错误监听与重试按钮；全屏切换后自动聚焦游戏画面。\n\n## 5. 电脑版 / 手机版 / 网页版同步更新\n\n- 核心 APK v38：`mgss-17.2.1-etc-v38.apk`，versionCode 46 / versionName 17.2.1，230,837,101 B，MD5 `f437bef49d137d202e5a6f4646f2da42`。同步 v38 脚本；保留 v37 的 NDK r28 `libc++_shared.so`（修复 `__emutls_get_address`）与神秘房间 `sft()` 空值保护。\n- 驱动器 v2.6.2：`mgss-levi-driver-v2.6.2.apk`，versionCode 58 / versionName 17.2.1-v2.6.2，219,386,496 B，MD5 `5809efb03aa4b7efbb0785213ca076e7`。内嵌 v38 runtime（bundle 与核心 APK 一致）、三架构原生库与最新 `lan_core.js`。\n- PC 免登录版 v1.0.8：`mgss-etc-pc-v1.0.8-win64.zip`，140,139,467 B，MD5 `7838d0e624615a07a9451f214507af59`。同步 v38 网页与修复脚本；重新打包并写入 1.0.8 版本信息；压缩包不再包含 211MB 的 `.exe.bak`，体积从 232MB 降到 140MB。保留 480×854 固定竖屏窗口与本地联机。\n- 网页完整版：https://etqwfd.github.io/mgss-etc-web/ （仓库提交 `5e03d09`），同步 v38 游戏包、音频/触摸/联机/崩溃修复与新版外壳。\n\n## 6. 验证与未实测边界\n\n- 已验证：JS/Python 语法检查；Playwright（390×844 手机触屏 + 1280×800 桌面）打开网页外壳与游戏本体，欢迎页 → 主菜单 → 进入对局，BGM 播放正常、无 PAGEERROR、加载遮罩 2.3 秒内收起；模拟自动播放被拒后首次触摸恢复 BGM；无 helper 单次 health 探测与有 helper 真实建房；桌面端 `__ETC_PC_DESKTOP__=true` / 手机端 `false`。\n- 已静态校验：核心 APK 与驱动器 APK 签名、版本号、16KB zipalign；核心 APK 内 `6ab7299a` 与 `mod.js` 一致；驱动器内嵌 runtime 的 bundle 与核心一致；`libc++_shared.so` 导出 `__emutls_get_address`；PC `app.asar` 内含 `pc_shim.js`（解锁/桌面临界标记）、v38 bundle 与 `package.json` 1.0.8，Windows 版本资源 1.0.8.0。\n- 未实测边界：当前构建机无 KVM/安卓真机，未做华为真机复测；无 Wine，Windows exe 未在本机实际启动（仅校验 asar 与 PE 资源）；GitHub Pages 线上部署后请强制刷新/等待 Pages 构建完成。iOS 无签名证书，不提供 IPA。\n",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v37.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.37/mgss-17.2.1-etc-v37.apk"
+      "name": "mgss-17.2.1-etc-v38.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.38/mgss-17.2.1-etc-v38.apk"
     }
   ],
-  "version": "v37",
-  "tag": "v17.2.1-etc.37",
-  "apk": "mgss-17.2.1-etc-v37.apk",
-  "md5": "1cbecb216829acfe8072620009f7f6f7",
+  "version": "v38",
+  "tag": "v17.2.1-etc.38",
+  "apk": "mgss-17.2.1-etc-v38.apk",
+  "md5": "f437bef49d137d202e5a6f4646f2da42",
   "size": 230837101,
-  "cdn_url": "https://aka.doubaocdn.com/s/otfejJPBwj",
+  "cdn_url": "https://aka.doubaocdn.com/s/8aBU9uuHkH",
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.6.1.apk",
+    "name": "mgss-levi-driver-v2.6.2.apk",
     "tag": "driver-v2",
-    "version": "v2.6.1",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.1.apk",
-    "md5": "fb174a4187ccbc4483e3eef87136fda4",
+    "version": "v2.6.2",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.2.apk",
+    "md5": "5809efb03aa4b7efbb0785213ca076e7",
     "size": 219386496,
-    "notes": "v2.6.1：内嵌 v37 runtime 与最新脚本（修复神秘房间 deq/lpb 空引用崩溃）与 lan_core.js；APK 内置 NDK r28 libc++_shared.so 与 arm64-v8a / armeabi-v7a / x86_64 原生库。",
-    "cdn_url": "https://aka.doubaocdn.com/s/7LWPKfgJMK"
+    "notes": "v2.6.2：内嵌与核心 v38 一致的 runtime 与最新 lan_core.js（网页联机 PNA 头、v38 脚本）；保留 arm64-v8a / armeabi-v7a / x86_64 原生库与 NDK r28 libc++_shared.so（导出 __emutls_get_address）。",
+    "cdn_url": "https://aka.doubaocdn.com/s/ySVIlNUVyH"
   },
   "pc_desktop": {
-    "name": "mgss-etc-pc-v1.0.7-win64.zip",
-    "tag": "pc-v1.0.7",
-    "version": "v1.0.7",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.7/mgss-etc-pc-v1.0.7-win64.zip",
-    "md5": "b0aa9e9bdec730e711b3bf65079852de",
-    "size": 232010105,
-    "notes": "PC 免登录版 v1.0.7（Windows x64 解压即玩）：同步 v37 游戏脚本，修复神秘房间 deq/lpb 空引用崩溃；保持 480×854 固定竖屏窗口与完整局域网联机能力。",
-    "cdn_url": "https://aka.doubaocdn.com/s/u6IMdm81UR"
+    "name": "mgss-etc-pc-v1.0.8-win64.zip",
+    "tag": "pc-v1.0.8",
+    "version": "v1.0.8",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.8/mgss-etc-pc-v1.0.8-win64.zip",
+    "md5": "7838d0e624615a07a9451f214507af59",
+    "size": 140139467,
+    "notes": "PC 免登录版 v1.0.8（Windows x64 解压即玩）：同步 v38 网页与修复脚本（Web 音频解锁、手机触摸修复、无 helper 联机不再无限重试、WebGL 丢失自动恢复、加载遮罩就绪收起）；版本资源 1.0.8.0；压缩包去除 211MB .exe.bak；保留 480×854 固定竖屏窗口与本地联机能力。",
+    "cdn_url": "https://aka.doubaocdn.com/s/M5pZ7XtVig"
   },
-  "notes_url": "https://aka.doubaocdn.com/s/8cT3Rl3sU3"
+  "notes_url": "https://aka.doubaocdn.com/s/BxYlaEjHe0"
 }
