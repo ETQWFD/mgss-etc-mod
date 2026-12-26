@@ -1,36 +1,37 @@
 {
-  "tag_name": "v17.2.1-etc.33",
-  "name": "猛鬼宿舍 ETC 修改版 v33（免登录·隐藏房亮灯·全模式15级门·全模式黑店）",
-  "notes": "v33：修复隐藏房间开门后仍黑漆漆（清除黑色遮罩并兜底，正常亮灯）；所有模式房门统一原版真实15级门表（振金门4/振金门5）；黑店/黑市全模式强制开启，保留原版27种道具每种9999不扩容；PC版固定480×854竖屏窗口，禁止最大化和全屏。延续免登录直接玩、猎梦者魔盒无限、孙小美不能死/御剑、WASD、防穿墙、隐藏房钥匙、原版等级上限与去广告等修复。",
+  "tag_name": "v17.2.1-etc.34",
+  "name": "猛鬼宿舍 ETC 修改版 v34（真实局域网联机·最多6真人实时同步·PC/手机互通）",
+  "notes": "v34 真实局域网联机版（免登录）：\n\n1. 内置 Node.js 联机内核（PC Electron 主进程 / 安卓 nodejs-mobile libnode.so），仅使用 Node 内置模块，无需额外安装 Node。\n2. 真实局域网联机：同一 Wi-Fi 下手机版与 PC 版互通；5 位房号，最多 6 名真人（房主自己占 1 个名额），真人只能当玩家，猎梦者固定为 AI，空位自动由 AI 补位。\n3. 大厅准备：真人加入后点头像/准备按钮，全员准备后房主点击“开始对局”，所有成员自动进入对局；真人头顶显示“真人”标签，AI 不显示标签。\n4. 对局实时同步（TCP 20Hz 快照）：房间床/门等级、皮肤、血量、金币、猎梦者位置与状态；客户端本地刚升级的门/床不会被旧快照回滚；断线自动重连。\n5. 修复进入对局后镜头停在走廊、本地玩家坐标被重置回走廊的问题；修复远端标签漏建问题。\n6. 延续免登录直接玩（不恢复官方登录、不修改协议）、全模式 15 级门（振金门5）、全模式黑店（原版 27 项）、隐藏房亮灯与钥匙、防穿墙、孙小美不能死/御剑、猎梦者魔盒无限、去广告、PC 固定 480×854 竖屏窗口（禁止最大化/全屏）等全部修复。\n\n配套：驱动器 v2.5.0（内嵌同版本 runtime 与 Node 桥接）、PC 版 v1.0.4。",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v33.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.33/mgss-17.2.1-etc-v33.apk"
+      "name": "mgss-17.2.1-etc-v34.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.34/mgss-17.2.1-etc-v34.apk"
     }
   ],
-  "version": "v33",
-  "tag": "v17.2.1-etc.33",
-  "apk": "mgss-17.2.1-etc-v33.apk",
-  "md5": "0864efeb1663c0cfe2f9d2b4409b5928",
-  "size": 58608139,
+  "version": "v34",
+  "tag": "v17.2.1-etc.34",
+  "apk": "mgss-17.2.1-etc-v34.apk",
+  "md5": "6ba445a2bd593abcf3732b35691776c0",
+  "size": 229186413,
+  "cdn_url": "https://aka.doubaocdn.com/s/jIBOTaGQRo",
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.4.0.apk",
+    "name": "mgss-levi-driver-v2.5.0.apk",
     "tag": "driver-v2",
-    "version": "v2.4.0",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.4.0.apk",
-    "md5": "399af9f3f6ccd867610fb9a080b0333d",
-    "size": 27893682,
-    "notes": "v2.4.0：内嵌 ETC v33 内核（与核心 APK 逐文件一致），免登录直接玩；修复隐藏房开门后黑漆漆、全模式房门升至15级（振金门5）、黑店/黑市全模式强制开启（保留原版27种道具）；延续防穿墙、隐藏房钥匙、猎梦者魔盒无限、孙小美不能死/御剑、WASD 等修复。",
-    "cdn_url": "https://aka.doubaocdn.com/s/FaI9FNEwif"
+    "version": "v2.5.0",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.5.0.apk",
+    "md5": "28d7de36c8058cb80181b146abe8a94c",
+    "size": 219370112,
+    "notes": "v2.5.0：内嵌 ETC v34 内核（与核心 APK 逐文件一致），新增 nodejs-mobile Node.js 联机内核与 demo.EtcNodeBridge 桥接，支持手机版/PC 版真实局域网互通（5 位房号、最多 6 真人、实时同步、真人标签）；免登录直接玩；延续全模式15级门、全模式黑店（原版27项）、隐藏房亮灯、防穿墙、隐藏房钥匙、猎梦者魔盒无限、孙小美不能死/御剑、WASD 等修复。",
+    "cdn_url": "https://aka.doubaocdn.com/s/MF4Eiy5kGe"
   },
   "pc_desktop": {
-    "name": "mgss-etc-pc-v1.0.3-win64.zip",
-    "tag": "pc-v1.0.3",
-    "version": "v1.0.3",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.3/mgss-etc-pc-v1.0.3-win64.zip",
-    "md5": "80e935eb44fed250972c8030967fd3a9",
-    "size": 129439414,
-    "notes": "PC 免登录版 v1.0.3（Windows x64 解压即玩）：固定 480×854 竖屏窗口，禁止拖动改大小、最大化和全屏，修复点击放大变横屏；同步隐藏房亮灯、全模式15级门（振金门5）与全模式黑店（原版27项）。",
-    "cdn_url": "https://aka.doubaocdn.com/s/NeQGE9EH2U"
+    "name": "mgss-etc-pc-v1.0.4-win64.zip",
+    "tag": "pc-v1.0.4",
+    "version": "v1.0.4",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.4/mgss-etc-pc-v1.0.4-win64.zip",
+    "md5": "ff99dc1c6cd9726d1395a8c9afc5d5bd",
+    "size": 140729716,
+    "notes": "PC 免登录版 v1.0.4（Windows x64 解压即玩）：内置 Node.js 联机内核，新增真实局域网联机（可与手机版 v34 互通，5 位房号、最多 6 真人、实时同步、真人标签）；修复进局镜头停留在走廊的问题；保持固定 480×854 竖屏窗口，禁止最大化与全屏；延续免登录、全模式15级门、全模式黑店（原版27项）、隐藏房亮灯、防穿墙、孙小美不能死/御剑、WASD 等全部修复。",
+    "cdn_url": "https://aka.doubaocdn.com/s/d6adUnQr3k"
   }
 }
