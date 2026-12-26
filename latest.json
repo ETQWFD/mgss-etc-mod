@@ -1,38 +1,38 @@
 {
-  "tag_name": "v17.2.1-etc.36",
-  "name": "猛鬼宿舍 ETC 修改版 v36（真机局域网启动/卡顿/房主同步全面修复·异步 Node 桥接）",
-  "notes": "v36 修复版（免登录 · 真实局域网联机启动/卡顿/房主同步全面修复）：\n\n1. 修复安卓真机点击“创建房间/加入房间”后一直卡在启动内核、长时间无响应、反复点击仍失败：\n   - Node.js 原生桥不再阻塞游戏 JS 主线程：启动内核、创建房间、加入、准备、开始对局全部改为后台异步队列，JNI 立即返回请求号，由轮询取结果；\n   - 对局内高频同步信号（玩家状态 15Hz、房主世界状态 10Hz）改为 fire-and-forget 非阻塞入队，队满丢最旧，后台线程发送，彻底消除每帧同步 HTTP 造成的严重卡顿；\n   - 原生事件流改用纯 Java 回环 raw socket 轮询 /api/poll（绕开 HttpURLConnection / SSE / 系统代理 / 明文策略问题），后台线程 35ms 拉取并合并，单次只回传 28 条且只保留最新一帧快照，避免卡顿后一次性灌入几百帧旧快照；\n   - 新增状态诊断（started / nodeExited / exitCode / pollCursor / loadError / startError），启动失败时直接显示具体原因，不再静默卡死；命令 20 秒超时也会解除 busy 并提示。\n2. 修复房主无法同步 / 局域网联机不可用：\n   - 自动复用 45911 上已运行的本应用内核（避免旧进程/双入口占用端口导致启动失败），若被其他程序占用则自动换空闲控制端口启动；\n   - 网卡排序优化：优先 Wi-Fi / 有线 / 私网 IPv4，避免手机误选蜂窝网卡导致房主地址不可达；\n   - /api/health 增加应用标识；/api/poll 与 /api/room 同步机制保留，进入大厅后主动同步当前房间状态；\n   - Node 自启动增加 ETC_LAN_AUTOSTART 环境变量兜底，确保 nodejs-mobile 下 require.main 判断异常时也能启动。\n3. libetcnode.so 使用 NDK r28 重新编译为 16KB ELF 页对齐（-Wl,-z,max-page-size=16384），Java 层显式预加载 c++_shared / node / etcnode；nativeStart 按官方方式用连续参数缓冲调用 node::Start，并支持传入控制端口。\n4. PC 版 v1.0.6：主进程自动挑选空闲控制端口（默认 45911）并等待 Node 内核 ready 后通过 ?lanPort= 传给界面；同步最新 lan_core.js 与 Web 资源；保持 480×854 固定竖屏窗口、禁止最大化/全屏。\n5. 延续上一版全部修复：猎梦者穿墙不回弹、猎梦魔盒解除 3 技能上限与角标刷新、15 级门（振金门5）、原版 27 项黑店、隐藏房亮灯与钥匙、孙小美不能死/御剑、去广告、免登录直接玩、真实局域网门/血量/真人淘汰/离开转 AI/断线提示/返回大厅开下一局等。\n\n配套：核心 APK v36（versionCode 44）、驱动器 v2.6.0（versionCode 56，内嵌同版本 runtime 与 lan_core.js）、PC 版 v1.0.6（Windows x64）。\n验证：PC Web 双端（Web+Web、Web+模拟原生桥）完成创建/加入/准备/开局/实时快照同步验收，6 人协议容量测试通过（第 7 人拒绝入房）；Android APK 完成静态校验（签名、16KB zipalign、bundle/dex/lan_core 哈希一致）。当前构建环境无 KVM/安卓真机，未做真机实测；若设备为 Android 15+ 16KB 内存页机型，预编译 libnode.so 仍为 4KB 对齐，启动若报 Node 原生库加载失败请反馈 getconf PAGE_SIZE。\niOS 说明：iOS 可安装包必须使用 macOS + Xcode 与 Apple 签发证书（免费 Apple ID 可用 Sideloadly/AltStore 自签，需 7 天续签；自签名不能被普通 iOS 直接信任）。当前为 Linux 构建环境，无 Xcode、无 iOS 工程与苹果签名证书，无法生成真实可安装 IPA，本版不提供伪造 IPA，请按上一轮说明在 macOS 用免费 Apple ID 自签方案安装。\n",
+  "tag_name": "v17.2.1-etc.37",
+  "name": "猛鬼宿舍 ETC 修改版 v37（联机内核 libc++ 符号修复 · 神秘房间崩溃修复）",
+  "notes": "# 猛鬼宿舍 ETC 修改版 v37（修复联机内核加载失败 + 神秘房间空引用崩溃）\n\nv37 为问题修复版，包含视频与截图反馈的两个崩溃修复，并同步更新核心 APK、驱动器、PC 版与网页版。\n\n## 1. 修复视频中的“联机内核启动失败 / libnode.so 加载失败”\n\n- 现象：点击“创建房间 / 加入房间”后报错：\n  `UnsatisfiedLinkError: dlopen failed: cannot locate symbol \"__emutls_get_address\" referenced by .../lib/arm/libnode.so`\n- 原因：核心 APK 在保留原 LayaNative 的 `libc++_shared.so` 的同时加入了新的 `libnode.so`，原版旧 `libc++_shared.so` 不导出 `__emutls_get_address`，导致 Node 原生库无法加载。\n- 修复：核心 APK 的 `arm64-v8a` 与 `armeabi-v7a` 均替换为 NDK r28 的 `libc++_shared.so`（导出 `__emutls_get_address`），并核验 `liblayaair.so` 所需的原有 libc++ 符号全部存在；`libnode.so / libetcnode.so` 使用 NDK r28 与 16KB zip 对齐。\n\n## 2. 修复截图中的“Cannot set property 'visible' of undefined”\n\n- 现象：进入/开启神秘隐藏房间时弹出 `TypeError: Cannot set property 'visible' of undefined`（`bundle.js` 神秘房间 `sft`）。\n- 原因：神秘房间门锁动画节点 `this.deq` / `this.lpb` 在部分模式/时机尚未创建时即执行 `this.deq.visible = !1`。\n- 修复：`sft()` 对 `deq` / `lpb` 做空值保护；当动画节点不存在时跳过钥匙飞行动画，直接隐藏 `mysteryLock`、执行开门回调 `kxa()`、写入已用钥匙状态并刷新，不再中断游戏或弹错误框。\n\n## 3. 同步更新\n\n- 核心 APK：v37，versionCode 45，versionName 17.2.1（双架构 arm64-v8a / armeabi-v7a，含修复后的 bundle 与 libc++_shared.so）。\n- 驱动器：v2.6.1，versionCode 57，内嵌 v37 runtime 与最新 lan_core.js。\n- PC 免登录版：v1.0.7（Windows x64），同步最新脚本与 Web 资源。\n- 网页完整版：https://etqwfd.github.io/mgss-etc-web/ ，同步 v37 脚本；单机完整，桌面联机可运行仓库内 helper。\n\n## 4. 验证与边界\n\n- 已通过 ELF 符号校验：两个 ABI 的新 `libc++_shared.so` 均导出 `__emutls_get_address`，`libnode.so` 对 `__emutls_get_address` 的未定义引用可解析；`liblayaair.so` 原需符号全部覆盖。\n- 已通过 Node 模拟单测：`deq/lpb` 为空时 `sft()` 不抛异常，隐藏门锁并执行开门回调；JS 语法检查通过；PC Web 浏览器实测可进入对局。\n- 当前构建环境无 KVM / 安卓真机，本轮修复通过静态与模拟验证，尚未在华为真机复测；请安装 v37 后再次点击“局域网联机”验证。\n- 已知边界：`libnode.so` 预编译文件仍为 4KB ELF 页对齐，Android 15+ 16KB 内存页设备仍有加载风险；iOS 无签名证书，不提供伪造 IPA。\n",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v36.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.36/mgss-17.2.1-etc-v36.apk"
+      "name": "mgss-17.2.1-etc-v37.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.37/mgss-17.2.1-etc-v37.apk"
     }
   ],
-  "version": "v36",
-  "tag": "v17.2.1-etc.36",
-  "apk": "mgss-17.2.1-etc-v36.apk",
-  "md5": "c94492ecbbaaebbf2e6ff85860ba3926",
-  "size": 229202797,
-  "cdn_url": "https://aka.doubaocdn.com/s/3ZpPrEsRhR",
+  "version": "v37",
+  "tag": "v17.2.1-etc.37",
+  "apk": "mgss-17.2.1-etc-v37.apk",
+  "md5": "1cbecb216829acfe8072620009f7f6f7",
+  "size": 230837101,
+  "cdn_url": "https://aka.doubaocdn.com/s/otfejJPBwj",
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.6.0.apk",
+    "name": "mgss-levi-driver-v2.6.1.apk",
     "tag": "driver-v2",
-    "version": "v2.6.0",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.0.apk",
-    "md5": "48562578eaaa589a99a352d8397d75fd",
+    "version": "v2.6.1",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.1.apk",
+    "md5": "fb174a4187ccbc4483e3eef87136fda4",
     "size": 219386496,
-    "notes": "v2.6.0：内嵌 v36 内核（与核心 APK 逐文件一致，含最新脚本与异步桥接 lan_core.js）。Node 启动/命令/信号全部后台异步，修复真机一直启动内核、创建房间失败、对局卡顿与房主不同步；复用已有内核并支持空闲控制端口回退；libetcnode 使用 NDK r28 重新编译为 16KB ELF 对齐；libnode 预编译为 4KB 对齐。延续免登录与全部修复。",
-    "cdn_url": "https://aka.doubaocdn.com/s/arRVh3QTkB"
+    "notes": "v2.6.1：内嵌 v37 runtime 与最新脚本（修复神秘房间 deq/lpb 空引用崩溃）与 lan_core.js；APK 内置 NDK r28 libc++_shared.so 与 arm64-v8a / armeabi-v7a / x86_64 原生库。",
+    "cdn_url": "https://aka.doubaocdn.com/s/7LWPKfgJMK"
   },
   "pc_desktop": {
-    "name": "mgss-etc-pc-v1.0.6-win64.zip",
-    "tag": "pc-v1.0.6",
-    "version": "v1.0.6",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.6/mgss-etc-pc-v1.0.6-win64.zip",
-    "md5": "1cb86df4de8688ff46eb2f2408c1d429",
-    "size": 232010089,
-    "notes": "PC 免登录版 v1.0.6（Windows x64 解压即玩）：主进程自动挑选空闲控制端口并等待 Node 内核 ready 后通过 ?lanPort= 传给界面；同步最新 lan_core.js 与 web 资源（异步桥接、/api/poll、网卡排序、活跃房间恢复）；保持固定 480×854 竖屏窗口；延续免登录与 v35 全部修复。",
-    "cdn_url": "https://aka.doubaocdn.com/s/YsoEAwFTmM"
+    "name": "mgss-etc-pc-v1.0.7-win64.zip",
+    "tag": "pc-v1.0.7",
+    "version": "v1.0.7",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.7/mgss-etc-pc-v1.0.7-win64.zip",
+    "md5": "b0aa9e9bdec730e711b3bf65079852de",
+    "size": 232010105,
+    "notes": "PC 免登录版 v1.0.7（Windows x64 解压即玩）：同步 v37 游戏脚本，修复神秘房间 deq/lpb 空引用崩溃；保持 480×854 固定竖屏窗口与完整局域网联机能力。",
+    "cdn_url": "https://aka.doubaocdn.com/s/u6IMdm81UR"
   },
-  "notes_url": "https://aka.doubaocdn.com/s/iXVTOWSGmu"
+  "notes_url": "https://aka.doubaocdn.com/s/8cT3Rl3sU3"
 }
