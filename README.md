@@ -15,35 +15,34 @@
 
 ## 最新版本
 
-### 安卓核心 v38（网页无声/卡顿延迟/崩溃/手机触摸修复 · 三端同步更新）
+### 安卓核心 v39（局域网真实联机全面修复 · 三端同步更新）
 
-- 版本：`v17.2.1-etc.38`（`mgss-17.2.1-etc-v38.apk`，230,837,101 B，MD5 `f437bef49d137d202e5a6f4646f2da42`，versionCode 46）
-- 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/v17.2.1-etc.38>
-- 更新：① 网页版无声修复：新增 Web 音频解锁层，任意触摸/点击/按键手势恢复 AudioContext、重新播报被浏览器拦截的 BGM/媒体元素（支持 iframe 与手机浏览器）；② 手机网页触摸修复：新增 `__ETC_PC_DESKTOP__`，手机浏览器不再启用 PC 鼠标拖拽保护与 WASD 键盘，恢复原始触摸拖拽；③ 静态网页无本地联机助手时不再无限连接 SSE/轮询 localhost，只做一次 `/api/health` 探测并显示清晰提示；有 helper 时正常连接；`lan_core.js` 增加 `Access-Control-Allow-Private-Network` 支持 HTTPS 页面访问本机 helper；④ 网页易崩溃修复：WebGL 上下文丢失自动重载恢复（15 秒最多 2 次，之后显示重新加载按钮），加载遮罩等待游戏主场景 ready 消息后收起，10 秒未完成显示“重新加载游戏”，Service Worker 缓存升级 v38；⑤ 同步核心 APK v38、驱动器 v2.6.2、PC v1.0.8 与网页完整版 <https://etqwfd.github.io/mgss-etc-web/>。v37 的 `libc++_shared.so` 符号修复与神秘房间 `sft()` 空值保护全部保留。
+- 版本：`v17.2.1-etc.39`（`mgss-17.2.1-etc-v39.apk`，230,853,485 B，MD5 `228ca00c978a9d1fa2265df1c3817081`，versionCode 47）
+- 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/v17.2.1-etc.39>（CDN：<https://aka.doubaocdn.com/s/UIFOgIVEhZ>）
+- 更新：① 修复真人进房后被防穿墙逻辑拉回出生点/无法移动；房主与队员独立 `vuh` 身体、各自站在自己房间床位、WASD 实时同步、互见真实坐标与独立“玩家xxx·真人”头顶标签；② AI 不再抢占真人床位（房主端自动改派空床并重算路径）；③ 优化局域网发现：UDP 多次探测 + 超时 2.4s/2.6s，点击发现的房间直连 TCP，修复等很久才进房或进房时房间已解散；④ 队员退出需房主审批（拒绝保留/同意离开），房主退出自动解散并通知全员；准备状态按玩家独立记录不再串人；房主唯一权威同步，修复两套系统不同步/门与隐藏房状态；⑤ 首页左上角昵称按钮可真实保存自定义昵称；局内顶部“连麦/送礼/静音/大厅”工具条：实时文字喊话（非语音）+ 快捷短语，支持赠送金币/蜜露并由房主校验同步；⑥ ET 盲盒单次扣费/防重入/奖励去重、屏蔽异常河神池项（代码层修复，未做完整 UI 点击验收）；⑦ 应用内检查更新正确解析完整下载 URL（apkUrl/pcUrl/webUrl）。v37 内核与神秘房间修复、v38 网页无声/触摸/崩溃修复全部保留。
 
-### 驱动器 v2.6.2（内嵌 v38 内核 · 三架构）
+### 驱动器 v2.6.3（内嵌 v39 内核 · 三架构）
 
-- 版本：`17.2.1-v2.6.2`（`mgss-levi-driver-v2.6.2.apk`，219,386,496 B，MD5 `5809efb03aa4b7efbb0785213ca076e7`，versionCode 58）
-- 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/driver-v2>
-- 更新：内嵌与核心 v38 一致的 runtime（bundle 哈希一致）与最新 `lan_core.js`；保留 arm64-v8a / armeabi-v7a / x86_64 nodejs-mobile 原生库与 NDK r28 `libc++_shared.so`；动态宿主免登录直接启动。
+- 版本：`17.2.1-v2.6.3`（`mgss-levi-driver-v2.6.3.apk`，219,402,880 B，MD5 `2fcbe7c52b7a275f9b857d1e550c9140`，versionCode 59）
+- 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/driver-v2>（CDN：<https://aka.doubaocdn.com/s/PkkyMLkwVS>）
+- 更新：内嵌与核心 v39 完全一致的 runtime（bundle MD5 `3e67146fabe076b13d64630a36c8944e`）与最新 `lan_core.js`；保留 arm64-v8a / armeabi-v7a / x86_64 原生库与 NDK r28 `libc++_shared.so`。
 
-### PC 免登录版 v1.0.8（Windows x64 · 网页修复同步）
+### PC 免登录版 v1.0.9（Windows x64 · 同步 v39）
 
-- 版本：`pc-v1.0.8`（`mgss-etc-pc-v1.0.8-win64.zip`，140,139,467 B，MD5 `7838d0e624615a07a9451f214507af59`）
-- 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/pc-v1.0.8>
-- 更新：同步 v38 网页与修复脚本；重新打包并写入 1.0.8.0 版本信息；压缩包不再包含 211MB 的 `.exe.bak`（体积 232MB → 140MB）；保留固定 480×854 竖屏窗口、本地局域网内核与全部已有修复。
+- 版本：`pc-v1.0.9`（`mgss-etc-pc-v1.0.9-win64.zip`，140,758,037 B，MD5 `9c60364cdda7ae23bf174754ba50656c`）
+- 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/pc-v1.0.9>（CDN：<https://aka.doubaocdn.com/s/1OY0kb3BIZ>）
+- 更新：同步 v39 全部联机修复与最新网页包；`app.asar` 内 package.json 1.0.9、lan_core.js、bundle.js、index.html 已核对与最新构建一致；保留固定 480×854 竖屏窗口、免登录与本地联机。
 
-### 网页完整版 v38
+### 网页完整版 v39
 
-- 在线游玩：<https://etqwfd.github.io/mgss-etc-web/>（仓库提交 `5e03d09`）
-- 修复：① 手机浏览器/iframe 无声（首次触摸/点击自动解锁 AudioContext 并重试被拦截的 BGM/媒体播放）；② 手机网页触摸拖拽被 PC 鼠标保护误拦；③ 无本地 helper 时联机页无限重试导致卡顿（现在只做一次 health 探测并显示提示，有 helper 可正常建房）；④ WebGL 上下文丢失自动恢复与加载遮罩/重试按钮，避免黑屏假死；⑤ Service Worker 缓存 `mgss-etc-web-v38-20261226`。
-- 特性：手机全屏适配、电脑居中竖屏画框；单机全关卡/修改器/魔盒/黑市/存档完整；纯静态站不能运行 Node，联机请使用电脑/安卓版，或在电脑运行仓库内 `helper/lan_core.js`。
+- 在线游玩：<https://etqwfd.github.io/mgss-etc-web/>（仓库提交 `cf60add`）
+- 同步 v39 游戏包与修复脚本；Service Worker 缓存 `mgss-etc-web-v39-20261227`。
+- 特性：手机全屏适配、电脑居中竖屏画框；单机完整；纯静态站无 Node 后端，联机请使用电脑版/安卓版，或在电脑运行仓库内 `helper/lan_core.js` 后网页连接本机助手。
 
 ### 验证与平台说明
 
-- v38 已验证：Playwright 手机触屏（390×844）与桌面（1280×800）打开网页外壳与游戏本体，欢迎页 → 主菜单 → 进入对局，BGM 正常播放、无 PAGEERROR、加载遮罩 2.3 秒内收起；模拟自动播放被拒绝后首次触摸恢复 BGM；无 helper 只发一次 `/api/health`，有 helper 后 health → SSE → 创建房间成功；桌面/手机 `__ETC_PC_DESKTOP__` 分别为 true/false。
-- 已静态校验：核心 APK 与驱动器 APK 签名、版本号、16KB zipalign；核心 APK 与驱动器 runtime 的 bundle 均与 `mod.js` 一致（MD5 `77ac3ef3f568775810d01a5d67b1b2d8`）；`libc++_shared.so` 导出 `__emutls_get_address`；PC `app.asar` 内含 v38 `pc_shim.js`/bundle 与 `package.json` 1.0.8，PE 版本资源 1.0.8.0。
-- 未实测边界：当前 Linux 构建环境无安卓真机/KVM，未做华为真机复测；无 Wine，Windows exe 未在本机实际启动（仅校验 asar 与 PE 资源）；iOS 无 Xcode/签名证书，不提供 IPA。预编译 `libnode.so` 仍为 4KB ELF 页对齐，Android 15+ 16KB 内存页设备有加载风险。
+- v39 已验证（双独立 Chromium + 两个真实 Node 联机内核进程）：双方各自进房独立站立与 WASD 移动，房主实时同步看到对方坐标与 `vuh`；头顶“玩家xxx·真人”标签位置正确；AI 改派不占真人床；赠送 50 蜜露双方钱包一致；退出申请 pending→拒绝保留→同意离开；房主关闭后双方自动退出；昵称按钮真实点击保存“小明同学”；APK/驱动器内 bundle 与 `mod.js` 哈希一致、签名与版本号校验通过；PC `app.asar` 四个关键文件与最新构建一致。
+- 未实测边界：本机 Linux 无 KVM/安卓真机，未做安卓真机安装复测；Windows exe 未在本机启动（仅校验 asar 与 PE 资源）；未做真实跨设备 Wi-Fi 局域网联机测试；纯静态网页不能裸跑联机房；“连麦”为实时文字而非语音；ET 盲盒为代码层修复未做完整 UI 点击验收；“躺平秘方”未在源码/资源中找到对应条目，待进一步确认。
 
 ## 历史版本记录
 
