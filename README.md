@@ -33,11 +33,12 @@
 - 下载：<https://github.com/ETQWFD/mgss-etc-mod/releases/tag/pc-v1.0.10>（CDN：<https://aka.doubaocdn.com/s/6MP45moSWi>）
 - 更新：同步 v40 全部修复与最新网页包；`app.asar` 内 package.json 1.0.10、lan_core.js、bundle.js、index.html 已核对与最新构建一致；保留固定 480×854 竖屏窗口、免登录与本地联机。
 
-### 网页完整版 v40
+### 网页完整版 v40（2026-12-29 网页修订：全屏竖屏锁定 + UI 重设计）
 
 - 在线游玩：<https://etqwfd.github.io/mgss-etc-web/>
-- 同步 v40 游戏包与修复脚本；Service Worker 缓存 `mgss-etc-web-v40-20261229`；bundle MD5 `59d70b23fef35275f0f22ac9f07064de`。
-- 特性：手机全屏适配、电脑居中竖屏画框；单机完整；纯静态站无 Node 后端，联机请使用电脑版/安卓版，或在电脑运行仓库内 `helper/lan_core.js` 后网页连接本机助手。
+- 同步 v40 游戏包与修复脚本；Service Worker 缓存 `mgss-etc-web-v40-r2-20261229`；bundle MD5 `59d70b23fef35275f0f22ac9f07064de`。
+- 网页修订：修复手机/浏览器全屏后被系统转横屏、Laya 竖屏画面被旋转导致“只能歪头玩”：外壳与 `play/index.html` 双层竖屏保护 + 全屏后自动 `screen.orientation.lock('portrait')`，竖屏保护层放进全屏元素内部，全屏横屏时显示“请保持竖屏游玩”而绝不显示侧翻画面；重设计外壳 UI（品牌顶栏、加载卡片、桌面信息面板、手机顶部悬浮全屏/刷新条、青金配色）。
+- 特性：手机竖屏全屏铺满、电脑全屏居中竖屏画框；单机完整；纯静态站无 Node 后端，联机请使用电脑版/安卓版，或在电脑运行仓库内 `helper/lan_core.js` 后网页连接本机助手。
 
 ### 验证与平台说明
 
