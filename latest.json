@@ -1,41 +1,41 @@
 {
-  "tag_name": "v17.2.1-etc.40",
-  "tag": "v17.2.1-etc.40",
-  "version": "v40",
-  "name": "猛鬼宿舍 ETC 修改版 v40（联机同步 / 技能三选一 / 门上限 / 盲盒与道具修复 · 三端同步更新）",
-  "notes": "# 猛鬼宿舍 ETC 修改版 v40（联机同步 / 技能三选一 / 门上限 / 盲盒与道具修复 · 三端同步更新）\n\nv40 针对电脑版、手机版、网页版反馈的内存闪退、联机不同步、技能三选一、门无限升级、河神/肌肉蜜獾/喵喵魔盒等问题集中修复，三端共享同一份游戏脚本。\n\n## 1. 手机进房闪退 / 运行内存过高\n\n- 局域网事件日志 `evLog` 只保留最新 1 条 snapshot + 最多 160 条普通事件，并新增 1.25MB 字节上限；SSE 写前检测背压，旧事件自动丢弃，离开房间时清空日志。\n- 安卓原生桥 `EtcNodeBridge` 同步收紧事件队列（最多 160 条 / 1.25MB），新增事件前移除旧 snapshot；轮询线程有事件 20ms、空闲 140ms。\n- 网页/手机状态轮询降频（空闲 300ms、状态 500ms→1500ms），降低进房与对局期间的内存和 CPU 开销。\n\n## 2. 联机连接 / 实时同步 / 双身体 / 赠礼\n\n- 修复进房后房间被误判解散、房主视角覆盖客户端身份、过期 start 导致队员进错房间等问题；客户端缺少自身玩家 ID 或 ID 非法时不再回退成房主身体。\n- 房主与队员各自独立身体（vuh 0/1），移动、房间、床、门、准备、金币、蜜露均由房主统一校验广播，修复“两套系统不同步”和画面不一致。\n- 联机赠礼：赠送前先同步最新钱包，由房主扣减并下发，接受方实时收到金币/蜜露；蜜露不再仅限房主操作。\n- 保留：队员退出需房主审批、房主解散全员自动退出、首页左上角自定义昵称、局内“连麦（实时文字喊话，非语音）/送礼/静音/大厅”。\n\n## 3. 技能三选一（ETC 面板新增“技能获取”）\n\n- 悬浮修改器“对局”页新增“技能获取”开关：开启后每局经典模式结束都会弹出三选一技能（不再受新手等级或概率限制）；关闭则保持原版随机。\n- 三选一界面新增“刷新（剩余 N 次）”按钮：每局可刷新 3 次，点击后重新随机三张技能；候选不足 3 个时自动从全部技能池补齐。\n- 已实测：开启开关击杀触发结算→返回主页→技能三选一弹窗→刷新按钮计数 3→2→1 且卡片重新随机；按钮位置放在卡片与“下次再来”之间，不再遮挡标题。\n\n## 4. 门等级上限\n\n- 门升级严格锁定原版最高等级（15 级粉色门）：达到或超过上限后升级函数直接返回 `undefined`，不再无限升级或出现错误等级。\n\n## 5. 善良河神 / 肌肉蜜獾 / 喵喵魔盒\n\n- 善良河神：自建及时间窗内自动绑定本地玩家并调用 `appear`，不再出现“自己开出来用不了/看不到”。\n- 肌肉蜜獾：修正加载路径为真实存在的 `Skeleton/muscleBadger/mihuan.sk`，补充空值与血量守卫，召唤后正常攻击不再直接消失。\n- 喵喵魔盒：支持玩家自选奖励（与修勾一致），在盲盒自选开启时可从喵喵奖励池搜索选择；选择随机时保持原版随机。\n\n## 6. 构建与发布\n\n- 核心 APK：`mgss-17.2.1-etc-v40.apk`，230,853,485 B，MD5 `23f185ac97bef7d87c7f20925150c2a7`，versionCode 48 / versionName 17.2.1，签名校验通过。\n- 驱动器：`mgss-levi-driver-v2.6.4.apk`，219,402,880 B，MD5 `05c70232365bb23eb5ae291dad5c3f01`，versionCode 60 / versionName `17.2.1-v2.6.4`；内嵌与核心一致的 v40 runtime 与最新 `lan_core.js`。\n- PC 免登录版：`mgss-etc-pc-v1.0.10-win64.zip`，140,757,378 B，MD5 `c7e8af5d2f870088ee52683241267720`；`app.asar` 已核对 package.json 1.0.10、lan_core.js、web/js/bundle.js。\n- 网页完整版：<https://etqwfd.github.io/mgss-etc-web/>，Service Worker 缓存 `mgss-etc-web-v40-20261229`，与 PC/安卓共用同一份最新 bundle（MD5 `59d70b23fef35275f0f22ac9f07064de`）。\n\n## 7. 验证与未实测边界\n\n- 已验证（本机双独立 Chromium + 两个真实 Node 联机内核进程，双端走 TCP/UDP）：创建/加入房间、准备、开始后双方进入各自房间、独立身体与坐标一致、头顶“房主A·真人/队员B·真人”标签、移动实时同步、聊天、金币互赠（5/2）两端钱包变化且对方收到、退出申请需房主同意、房主解散全员退出；技能三选一弹窗与 3 次刷新实测；网页外壳页 iframe 加载正常。\n- 未实测边界：本构建机为 Linux 无 KVM/安卓真机，未做安卓真机安装与低内存机型闪结实测；Windows exe 未在 Windows 实机启动（仅校验 asar 与 PE 版本资源）；未做真实跨设备 Wi-Fi 局域网联机；纯静态网页无 Node 后端时不能裸跑联机房，需使用电脑/安卓版，或在电脑运行 `helper/lan_core.js` 后网页连接本机助手；“连麦”为实时文字不是语音；门 15 级上限、河神自建、肌肉蜜獾召唤、喵喵魔盒自选为代码层/浏览器实测，未做完整真机对局长流程点击回归。",
-  "apk": "mgss-17.2.1-etc-v40.apk",
-  "apkUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.40/mgss-17.2.1-etc-v40.apk",
-  "pcUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.10/mgss-etc-pc-v1.0.10-win64.zip",
+  "tag_name": "v17.2.1-etc.41",
+  "tag": "v17.2.1-etc.41",
+  "version": "v41",
+  "name": "猛鬼宿舍 ETC 修改版 v41（真实联机连接 / 房号输入 / 同步开局 / 权威时间同步 · 三端同步更新）",
+  "notes": "# 猛鬼宿舍 ETC 修改版 v41（真实联机连接 / 房号输入 / 同步开局 / 权威时间同步 · 三端同步更新）\n\nv41 针对电脑版、手机版、网页版反馈的“联机只是换了个皮肤/各自单机匹配”“局内时间与画面不同步”“加入房间只能搜索、不能输入房号”“局域网 connect ECONNREFUSED”等问题集中修复，三端共享同一份游戏脚本。\n\n## 1. 联机不再是换皮单机：跳过官方随机匹配，全员同步开局\n\n- 原版 `MatchingUI` 会每秒 70% 概率随机填 AI、各自等待不同时间后各自进局（这就是“匹配中 3s~7s 全是问号随机名字”和进局时间差的根源）。\n- 现在点击主菜单“开始游戏”后直接接管官方匹配控制器：清掉其随机 AI 定时器与假候选，不再点“开始匹配”走官方随机流程；房主与加入玩家先做 `flowReady` 握手，房主收齐所有真人（或 9 秒超时）后广播 `go`，两端在约 2 秒内同步进入同一局经典模式，各自获得独立房间与独立身体（房主 vuh 0、队员 vuh 1），不再出现同身体/空气人。\n\n## 2. 局内时间 / 倒计时 / 怪物 / 门 / 钱包权威同步\n\n- 房主快照补齐 `gpp`（倒计时）、`ghostActive`、`wallets` 字段；客户端停掉本地官方倒计时，完全由房主 20Hz 快照驱动：`gpp` 与顶部倒计时数字两端一致，归零时房主端提示并隐藏倒计时，客户端镜像“猎梦者进入了宿舍楼”。\n- 客户端镜像房主猎梦者、AI、房间、门、床状态；房主镜像客户端门升级（实测客户端门升 3 级/耐久变化同步到房主，房主改门耐久同步到客户端）。\n- 修复联机镜像钱包缺失：房主端对远端真人钱包改用 `wig.unf` 创建/读取，房主端跳过对远端镜像钱包的本地自动产币；赠礼结算时绕过保护，实测 C→H 赠 100、H→C 赠 50 两端钱包都准确加减并同步。\n\n## 3. 加入房间输入 / 真实连接修复\n\n- “加入房间·5 位房号”页现在可以直接输入：点击 5 位房号数字格弹出输入框，或直接键盘输入数字、退格删除、回车加入、Esc 返回；不再只能点“刷新附近房间”。\n- 附近房间列表点击改为“填入房号并重新现场搜索连接”，不再使用缓存地址直连；`lanJoinRoom` 每次加入都现场 UDP 发现 + 多候选端口重试。\n- 房主 TCP 端口从 45912 起顺序回退并跳过 UDP 发现端口，避免 TCP/UDP 同号冲突；房主端口被占用时自动换端口，大厅显示“房主直连地址 IP:端口 · TCP 监听正常:是/否”，加入页能发现实际端口，修复 `connect ECONNREFUSED 192.168.10.4:45912`。\n- 加入页错误提示移到按钮/发现列表下方，不再遮挡输入框与按钮。\n\n## 4. 构建与发布\n\n- 核心 APK：`mgss-17.2.1-etc-v41.apk`，230,869,869 B，MD5 `875abc1fff5165cf84762521744ecdb6`，versionCode 49 / versionName 17.2.1，签名校验通过；解包内 bundle 语法检查通过。\n- 驱动器：`mgss-levi-driver-v2.6.5.apk`，219,419,264 B，MD5 `9b46999800ffcfa7e062c189d37151e1`，versionCode 61 / versionName `17.2.1-v2.6.5`；内嵌与核心一致的 v41 runtime 与最新 `lan_core.js`（MD5 `dae42e0663460b6510609f392e0de612`）。\n- PC 免登录版：`mgss-etc-pc-v1.0.11-win64.zip`，140,765,468 B，MD5 `e7c62af4ee19bd8e2ccb150a27e58e28`；`app.asar` 已核对 package.json 1.0.11、lan_core.js、web/js/bundle.js（MD5 `228aec9008475331a6b5cc4a29a0d28e`），PE 文件版本 1.0.11.0。\n- 网页完整版：<https://etqwfd.github.io/mgss-etc-web/>，Service Worker 缓存 `mgss-etc-web-v41-20261230`，`play/js/bundle.js` 与 PC 一致（MD5 `228aec9008475331a6b5cc4a29a0d28e`），保留 v41 网页外壳/双层竖屏锁定。\n\n## 5. 验证与未实测边界\n\n- 已验证（本机双独立 Chromium + 两个真实 Node 联机内核进程，双端走 TCP/UDP）：创建/加入房间、手动键盘输入 5 位房号并加入、准备、房主开始后两端约 2 秒内同步进入经典对局且各自独立身体/房间（host vuh 0、client vuh 1）；双端倒计时/怪物位置一致、移动实时同步、聊天、金币双向赠礼到账、门升级双向同步；房主单独开始可正常进局。\n- 未实测边界：本构建机为 Linux 无 KVM/安卓真机，未做安卓真机安装与跨设备 Wi-Fi 联机实测；Windows exe 未在 Windows 实机启动（仅校验 asar 与 PE 版本资源）；纯静态网页没有 Node 后端时不能裸跑局域网联机房，需使用电脑版/安卓版，或在电脑运行 `helper/lan_core.js` 后让网页连接本机助手；网页版/手机浏览器若不运行本机原生桥或 helper，只能单机完整游玩。\n",
+  "apk": "mgss-17.2.1-etc-v41.apk",
+  "apkUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.41/mgss-17.2.1-etc-v41.apk",
+  "pcUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.11/mgss-etc-pc-v1.0.11-win64.zip",
   "webUrl": "https://etqwfd.github.io/mgss-etc-web/",
-  "md5": "23f185ac97bef7d87c7f20925150c2a7",
-  "size": 230853485,
-  "cdn_url": "https://aka.doubaocdn.com/s/OS0zv26xje",
-  "notes_url": "https://aka.doubaocdn.com/s/bTV5KTrNhK",
+  "md5": "875abc1fff5165cf84762521744ecdb6",
+  "size": 230869869,
+  "cdn_url": "https://aka.doubaocdn.com/s/o7ra5SQN5M",
+  "notes_url": "https://aka.doubaocdn.com/s/uMVBWGc4Dn",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v40.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.40/mgss-17.2.1-etc-v40.apk"
+      "name": "mgss-17.2.1-etc-v41.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.41/mgss-17.2.1-etc-v41.apk"
     }
   ],
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.6.4.apk",
+    "name": "mgss-levi-driver-v2.6.5.apk",
     "tag": "driver-v2",
-    "version": "v2.6.4",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.4.apk",
-    "md5": "05c70232365bb23eb5ae291dad5c3f01",
-    "size": 219402880,
-    "notes": "v2.6.4：内嵌与核心 v40 一致的 runtime 与最新 lan_core.js（事件队列内存上限优化）；保留 arm64-v8a / armeabi-v7a / x86_64 原生库与 NDK r28 libc++_shared.so。",
-    "cdn_url": "https://aka.doubaocdn.com/s/ir1Vv1BKGH"
+    "version": "v2.6.5",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.5.apk",
+    "md5": "9b46999800ffcfa7e062c189d37151e1",
+    "size": 219419264,
+    "notes": "v2.6.5：内嵌与核心 v41 一致的 runtime（bundle MD5 50b204e4f2b37669490fd1f2b43a1394）与最新 lan_core.js（端口冲突回退、world 快照补充倒计时/钱包/怪物激活状态）；保留 arm64-v8a / armeabi-v7a / x86_64 原生库与 NDK r28 libc++_shared.so。",
+    "cdn_url": "https://aka.doubaocdn.com/s/qzoMKsZUIU"
   },
   "pc_desktop": {
-    "name": "mgss-etc-pc-v1.0.10-win64.zip",
-    "tag": "pc-v1.0.10",
-    "version": "v1.0.10",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.10/mgss-etc-pc-v1.0.10-win64.zip",
-    "md5": "c7e8af5d2f870088ee52683241267720",
-    "size": 140757378,
-    "notes": "PC 免登录版 v1.0.10（Windows x64 解压即玩）：同步 v40 联机同步/技能三选一/门上限/盲盒与道具修复。",
-    "cdn_url": "https://aka.doubaocdn.com/s/6MP45moSWi"
+    "name": "mgss-etc-pc-v1.0.11-win64.zip",
+    "tag": "pc-v1.0.11",
+    "version": "v1.0.11",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.11/mgss-etc-pc-v1.0.11-win64.zip",
+    "md5": "e7c62af4ee19bd8e2ccb150a27e58e28",
+    "size": 140765468,
+    "notes": "PC 免登录版 v1.0.11（Windows x64 解压即玩）：同步 v41 真实联机连接、加入页手动输入房号、全员同步开局、权威时间/怪物/门/钱包同步修复。",
+    "cdn_url": "https://aka.doubaocdn.com/s/A5J7CReHCp"
   }
 }
