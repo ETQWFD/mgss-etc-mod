@@ -1,41 +1,41 @@
 {
-  "tag_name": "v17.2.1-etc.42",
-  "tag": "v17.2.1-etc.42",
-  "version": "v42",
-  "name": "猛鬼宿舍 ETC 修改版 v42（炮台伤害 / 加特林与物品修复 / 冰雪魔盒全池 / 全模式页 · 三端同步更新）",
-  "notes": "# 猛鬼宿舍 ETC 修改版 v42（炮台伤害 / 加特林与物品修复 / 冰雪喵喵魔盒全池 / 全模式页 · 三端同步）\n\nv42 针对「修改器缺少炮台伤害」「冰雪地图开喵喵魔盒选项太少」「加特林建造后不显示、不能用」「部分物品无法使用」「模式太少」等问题集中修复，电脑版、安卓版、网页版三端使用同一份 v42 游戏脚本。\n\n## 1. 修改器新增「炮台伤害倍率（×）」\n\n- 位置：ETC 修改器 →「对局」标签页第 9 行「炮台伤害倍率（×，全炮台）」。\n- 原理：在子弹命中结算入口（命中怪物/建筑 `xaf`、撞墙障碍 `hhu`）对**归属于己方玩家的子弹**统一乘算 `window.__ETC_TURRET_DMG__`，结算后立即还原原值，不重复叠加。\n- 适用：全部己方炮台，包括加特林、双管炮台、奇葩枪、机甲、瞭望台、普通炮台等；默认 1 = 原版伤害；填 2 = 双倍，填 0.5 = 减半；保存到本机存档 `ETC_TURRET_DMG_V1`，对局中实时生效，升级后仍保持倍率。\n\n## 2. 修复加特林「无法显示、无法使用」的真正原因\n\n- 根因：原版**剧情/冰雪等模式**的 `cms.ydi` 只查询 `iiz` 基础表（仅 at/bed/door/game/mine/watchtower/reparations/iron/dustbin/chrysanthemum），连 `gatling` 都没有；建造加特林时取不到配置 → `Build` 不会调用 `evh` → 实体被建出来但 `cmsChildren=0`、`yxc=null`、模型与数值都不存在，表现就是「不显示、不能用」。\n- 修复：`cms.ydi` 查不到时按「冰雪专用表 `bto` → 原版完整等级表 `izo`」回退，使用的都是原版真实等级数据（加特林 1–13 级等）；另外对加特林 `nh.evh` 增加显示兜底（强制 `cms`/`kvo`/当前等级贴图可见，并延迟 0.5s/1.5s 复检）。\n- 结果（本机冰雪地图实测）：放置 `gatling_1` 后 `vuh=0`、`cmsChildren=1`、`yxc=1.2`、`rtx=4`、`kvo 219×219`、`gZ[0].skin=build/gatling_1.png, visible=true`，可正常显示与开火。\n\n## 3. 修复部分物品无法使用\n\n- 同上的 `ydi` 回退同时修复冰雪/剧情等模式里 `doubleAt`、`popsicle`、`boulder`、`moneystone` 等 `ckj` 物品以及加特林等炮台取不到配置的问题；不再出现「未知情况吞噬了你的发育」提示。\n- 修复 ET 盲盒卡片页放置时取 `ctx.bm._map` 为空、全部提示「当前版本建造接口不可用」的问题：改用 `etcResolveMapApi()`（从 `etcGetGameMap()._map` 等取真实地图 API）。\n- 修正地图页剧情地图快捷按钮错标：真实剧情地图为 2 冰雪 / 3 苔藓 / 11 一网打尽 / 10 回收伥鬼 / 12 可防可控 / 5 强行变卖 / 6 帮你花钱 / 7 只能活一个（原版没有 map4/map8 剧情图，已移除）。\n\n## 4. 冰雪地图喵喵魔盒自选池：32 项 → 182 项全物品池\n\n- 原版冰雪地图 `ckj` 只有 32 项且不含加特林；现在自选窗口改为「原 ckj 项 + 全部合法魔盒物品（与修勾魔盒同池，182 项）」。\n- 加特林 1–13 级全部等级**置顶显示**，打开第 1 页即可看到；保留搜索（中文名/英文 ID）、翻页、取消不消耗。\n- 选择原 ckj 之外的物品时，临时把该 key 追加进 `ckj` 末尾再调用原版 `lky`/`jty` 建造，建造后立刻还原 `ckj`，不改动原版池数据。\n- 本机实测（冰雪地图）：自选 `gatling_1`、`doubleAt_13`、`icehockey_1` 均放置成功；`gatling_1` 正常显示并带真实伤害。\n\n## 5. 新增「模式」页：全部真实玩法集中直启\n\n- ETC 修改器左侧新增「模式」标签页，集中列出游戏内真实存在的模式/地图：\n  - 经典模式；剧情 · 冰雪 2、苔藓 3、一网打尽 11、回收伥鬼 10、可防可控 12、强行变卖 5、帮你花钱 6、只能活一个 7；\n  - 猎梦者模式（原版）、猎梦者 · 彻底疯狂（map21 覆盖）；\n  - 伥鬼与天使、伥鬼与天使 · 火力不足（map20 覆盖）；\n  - 七怪夜谈（7 张地图）、森林有鬼（免 18:00–22:00 时段限制直接进入匹配）、孙小美不能死；\n  - 局域网联机大厅（最多 6 位真人）。\n- 解锁剧情/猎梦者/伥鬼与天使地图列表中的全部地图卡片（原版第 6 列解锁位全部置 1），点任意卡片都能选；`TrollMap`/`PuppetMap` 开始按钮允许任意已解锁卡片并写入对应地图覆盖。\n- 诚实说明：原版「双人模式」只有「程序猿正在疯狂开发」占位提示、没有实际双人玩法，本版不伪造；真人联机请用「局域网联机大厅」。\n\n## 6. 版本号与界面\n\n- 修改器标题、侧边栏、更新弹窗版本统一为 **ETC v42**（修复 v41 标题 v41/侧栏 v40/弹窗当前版本 v40 不一致）。\n- 「对局」页压缩为 10 行布局，新增炮台伤害行并修正说明文字截断。\n\n## 7. 构建与发布\n\n- 安卓核心：`mgss-17.2.1-etc-v42.apk`，230,869,869 B，MD5 `9d602f1c77f56e5ae4f92ac1735c49bb`，versionCode 50 / versionName 17.2.1，签名校验通过；解包内 bundle 与 `gamejs/6ab7299a.mod.js` 完全一致（MD5 `a05cdd458c25bd274b946cf3fbc16d68`）。\n- 驱动器：`mgss-levi-driver-v2.6.6.apk`，219,419,264 B，MD5 `480b8374c051946d52412fb3aa115609`，versionCode 62 / versionName `17.2.1-v2.6.6`；`assets/etc_runtime.zip` 内嵌与核心一致的 v42 bundle/filetable 与最新 `lan_core.js`（MD5 `dae42e0663460b6510609f392e0de612`），保留 arm64-v8a / armeabi-v7a / x86_64。\n- PC 免登录版：`mgss-etc-pc-v1.0.12-win64.zip`，140,775,365 B，MD5 `a35722bce180f74430736a7b71c3db39`；`app.asar` 内 package.json 1.0.12、`web/js/bundle.js`（MD5 `befe0737bccf1508cacf88ab8bc507b9`）、`lan_core.js` 已同步；PE 文件版本 1.0.12.0。\n- 网页完整版：<https://etqwfd.github.io/mgss-etc-web/>，Service Worker 缓存 `mgss-etc-web-v42-20270101`，外壳版本行「v42 全面修订 2027-01-01」，`play/js/bundle.js` MD5 `befe0737bccf1508cacf88ab8bc507b9`，保留竖屏保护与全屏锁定。\n\n## 8. 验证与未实测边界\n\n- 已在云主机 Chromium 实测：主界面/修改器 v42 面板/对局页炮台伤害显示与保存（`__ETC_GET_TURRET_DMG__()` → mult 5，`installed:true, names:[\"xaf\",\"hhu\"]`，localStorage `ETC_TURRET_DMG_V1=5`）；模式页「剧情 · 冰雪地图 2」→ 剧情地图选择（全部卡片已解锁）→ 匹配 → 进入冰雪地图（mode=Plot 3, map override 2）；冰雪地图内自选池共 182 项含加特林 1–13 级，`gatling_1` 放置后正常显示（cmsChildren 1、yxc 1.2、gZ[0] visible、kvo 219×219）；`doubleAt_13`、`icehockey_1` 放置成功；「森林有鬼」按钮直接进入森林有鬼匹配界面（显示“森林有鬼 匹配中”），不再受时段限制。\n- 未实测边界：本构建机为 Linux 无 KVM/安卓真机，未做安卓真机安装与跨设备 Wi-Fi 联机实测；Windows exe 未在 Windows 实机启动（仅校验 asar 与 PE 版本资源 1.0.12.0）；纯静态网页没有 Node 后端时不能裸跑局域网联机房，需使用电脑版/安卓版，或在电脑运行 `helper/lan_core.js` 后让网页连接本机助手。\n",
-  "apk": "mgss-17.2.1-etc-v42.apk",
-  "apkUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.42/mgss-17.2.1-etc-v42.apk",
-  "pcUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.12/mgss-etc-pc-v1.0.12-win64.zip",
+  "tag_name": "v17.2.1-etc.43",
+  "tag": "v17.2.1-etc.43",
+  "version": "v43",
+  "name": "猛鬼宿舍 ETC 修改版 v43（联机真实同步修订 · 真实语音开麦 · 三端同步）",
+  "notes": "# 猛鬼宿舍 ETC 修改版 v43（局域网联机真实同步修订 · 真实语音开麦 · 三端同步）\n\nv43 针对两手机实机录屏反馈集中修复：两边都叫「玩家585」像同一个人、角色移动不同步、淘汰/击杀没有同步、赠送金币异常、开麦只是文字或录音。电脑版、安卓核心、安卓驱动器、网页版均使用同一份 v43 脚本与 v43 联机内核。\n\n## 1. 联机身份：重名自动去重 + 房主/队员角色标识\n\n- 以前局域网成员直接使用各自昵称，两台手机都叫「玩家585」时，聊天、送礼、玩家标签完全分不清谁是谁。\n- v43 在联机服务端统一分配唯一昵称：重名自动追加 `·2`、`·3`…（最多 10 字），并通过 `roomState`、新增的 `renamed` 事件与改名回执同步；客户端收到后自动保存新昵称并提示「房间内昵称重复，已自动分配：X」。\n- 玩家标签、聊天记录、送礼按钮、系统播报统一显示「昵称 · 房主 / 昵称 · 队员N」，并按成员 id 区分颜色；聊天与送礼面板始终显示带角色的唯一称呼。\n\n## 2. 移动同步：15Hz 有序合批上报\n\n- 原版联机 tick 隔帧上报（约 7.5Hz），网页端信号并发出站会乱序，两人同时移动时位置互相覆盖或延迟。\n- v43 玩家状态每 66ms 上报一次（15Hz），信号进入有序队列 `lanNet.sigQ`，按批 24 条串行发送；安卓原生桥重写为 `ThreadLocal` HTTP/1.1 keep-alive（队列 256、24 条/批调用 `/api/cmd batch`），避免每次信号新建连接。\n- 远端继续使用 0.62 插值平滑；浏览器双端实测：房主向左移动后 x=1008，队员端看到房主远端实体 x 精确为 1008；队员向上移动后 y=1048，房主端同样精确为 1048，标签跟随。\n\n## 3. 淘汰播报：谁淘汰了谁，两端同时可见\n\n- 原版真人死亡后角色引用被清空，旧同步逻辑直接提前返回，死亡状态根本没有上报。\n- v43 新增房主权威死亡检测 `lanHostDetectDeaths` 与 `lanHostAnnounceElim`：房主 tick 比对远端实体死亡状态，广播 `evt name=elim`；客户端收到后统一显示：\n  - 顶部 4 秒「☠ 淘汰播报：猎梦者 淘汰了 队员1 玩家585·2」横幅；\n  - 屏幕提示与聊天系统消息；\n  - 已淘汰列表（最多 8 条）；\n  - 立即隐藏被淘汰玩家的头顶标签与远端实体。\n- 修复死亡后原版 `uru` 清空导致的上报中断：已死亡的本地玩家在 early-return 分支仍持续补发 `alive:false` 的玩家状态，并使用最后一份有效状态兜底；房主死亡会主动广播，自己死亡或队友死亡两端都能同步。\n- 双浏览器实测：房主淘汰队员后队员端 0.5 秒内弹出播报；队员自行死亡（死亡后角色清空）房主端立即收到同一播报；房主自行死亡客户端同样收到播报。\n\n## 4. 赠礼：货币校验、冻结结算、幂等防重复加减\n\n- 队员点击赠送后立即冻结 `lanPendingAmount`，不预扣余额，也不提前改镜像钱包；生成唯一 `txid`（g+时间 36 进制+随机）。\n- 超过 2.2 秒未收到结果会用同一 `txid` 重发，20 秒仍失败则取消冻结并提示未扣款；房主端 `lanHostProcessGift` 以 `giftResults[txid]` 幂等处理，重复请求只重播同一 `giftDone`。\n- 只有结算成功才真正扣款/加款；`giftDone` 事件按 `giftSeen[txid]` 去重，客户端只对自己的扣款和收款各入账一次；房主只提示不重复动钱包。\n- 房主镜像钱包增加修订号 `wrev`：只有更新版本的状态包才能更新镜像余额，杜绝过期快照回滚余额或刷币。余额不足的赠送自动失败并取消冻结。\n- 双浏览器实测：队员向房主赠 1000 金币，0.15 秒内扣 1000、房主镜像同步；反向赠 50 蜜露双方一致；同一 `txid` 连发 3 次只扣一次、只加一次。\n\n## 5. 开麦：局域网真实语音，不是文字也不是先录音后发送\n\n- 新增语音信号 `voice`（WebSocket 二进制帧不支持时经 HTTP 信号通道传输，单包 PCM 数据 ≤16000 字符 base64），服务端广播 `evt kind=voice`，不写入聊天记录。\n- 网页端：`getUserMedia` 采集麦克风 + `AudioContext` + `ScriptProcessor` 降采样到 16k 单声道 PCM16，约每 100ms 发送一包；接收端用 `AudioBufferSourceNode` 排程连续播放。需 HTTPS 或 localhost 安全上下文才能申请麦克风权限。\n- 安卓端：新增原生 `EtcVoice`（`AudioRecord` 16k 单声道 PCM16，100ms 分包 base64，`AudioTrack` 播放队列），`start` 时通过 Activity 申请 `RECORD_AUDIO`，核心 APK 与驱动器 APK 均已声明该权限；`EtcNodeTransport` 重写为持久 keep-alive 连接并合批发送，`EtcNodeBridge` 缓存从 160 提升到 220、pull 28→36。\n- 聊天面板改为「局域网连麦 · 实时语音开麦」，新增语音状态栏与「🎙 开麦 / ■ 闭麦」大按钮；快捷短语与自定义文字发言保留为辅助；关闭面板、打开送礼面板自动闭麦。\n- 双浏览器（Chromium + 模拟麦克风设备）实测：房主开麦后持续发送语音块，队员端收到并统计 `recvChunks`；双方先后开麦双向均通过；导出截图可见新面板与开麦状态。\n\n## 6. 版本号与既有功能\n\n- 修改器标题、版本行、大厅底部与网页外壳统一为 **v43**；v42 的炮台伤害倍率、加特林/物品修复、冰雪喵喵魔盒 182 项全池、全模式页全部保留。\n- 联机传输层保留 TCP/UDP 发现与房间回退端口 45912–45932（跳过 UDP 发现口 45913）；大厅显示实际 IP:端口，防火墙按此放行。\n\n## 7. 构建与发布\n\n- 安卓核心：`mgss-17.2.1-etc-v43.apk`，230,886,253 B，MD5 `0d2c546f79d48328c6a7a726aa2da4e0`，versionCode 51 / versionName 17.2.1，含 `RECORD_AUDIO` 权限，签名校验通过；解包内 bundle 与 `gamejs/6ab7299a.mod.js` 一致（MD5 `b298c2773fee1731d5b85b2b391572f7`），`classes2.dex` 含 `EtcVoice`/`EtcNodeTransport`/`EtcNodeBridge`（MD5 `2106d45c1f94…`）。\n- 驱动器：`mgss-levi-driver-v2.6.7.apk`，219,435,648 B，MD5 `a24f0edc20d153803c581f9508f6e954`，versionCode 63 / versionName `17.2.1-v2.6.7`，含 `RECORD_AUDIO`；`assets/etc_runtime.zip` 内嵌与核心一致的 v43 bundle、`classes2.dex`，并携带最新 `lan_core.js`（MD5 `f4364d44674aaab07be3108ae37f0137`）。\n- PC 免登录版：`mgss-etc-pc-v1.0.13-win64.zip`，140,182,667 B，MD5 `744a8f1b0e2ce40243e578a9d6da6727`；`app.asar` 内 package.json 为 1.0.13，`web/js/bundle.js`（MD5 `ca94cb8277b83be97b65d6478ee3d267`）、`lan_core.js`（`f4364d44674aaab07be3108ae37f0137`）与网页版一致；`main.js` 已放行 `media/audioCapture/microphone` 权限；PE 文件版本 1.0.13.0。\n- 网页完整版：<https://etqwfd.github.io/mgss-etc-web/>，Service Worker 缓存 `mgss-etc-web-v43-20270101`，外壳版本行「v43 联机真实同步修订 2027-01-01」，`play/js/bundle.js` MD5 `ca94cb8277b83be97b65d6478ee3d267`，保留竖屏保护与双击全屏锁定。\n\n## 8. 验证与未实测边界\n\n- 已在云主机 Chromium 用两个独立浏览器上下文（模拟麦克风设备）实测：重名自动变为 `玩家585·2` 且标签为「玩家585·房主」「玩家585·2·队员1」；双方移动坐标精确同步；双向语音持续收发（发送/接收块数持续增长）；双向赠礼与重复 `txid` 幂等；房主淘汰队员、队员自行淘汰、房主自行淘汰三种情况两端均收到淘汰播报并隐藏死亡标签；`__ETC_LAN_STATE__` 中 `applyCount`/`snapshotSeq`/`worldSendCount` 持续增长。\n- 未实测边界：本构建机为 Linux 云主机，无安卓真机与 Windows 实机，未做两台安卓手机跨设备 Wi-Fi 实机复测；安卓 `EtcVoice` 完成了 Java 编译、dex 打包、APK 内类与权限校验，但未在真机实测录音/播放权限弹窗与声音延迟；Windows exe 仅校验 asar 与 PE 版本资源，未在 Windows 实机启动；纯静态网页没有 Node 后端时不能裸跑联机房，需使用安卓版/电脑版，或在电脑运行 `helper/lan_core.js` 后让网页连接本机助手；网页麦克风需要 HTTPS/localhost 安全上下文。\n",
+  "apk": "mgss-17.2.1-etc-v43.apk",
+  "apkUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.43/mgss-17.2.1-etc-v43.apk",
+  "pcUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.13/mgss-etc-pc-v1.0.13-win64.zip",
   "webUrl": "https://etqwfd.github.io/mgss-etc-web/",
-  "md5": "9d602f1c77f56e5ae4f92ac1735c49bb",
-  "size": 230869869,
-  "cdn_url": "https://aka.doubaocdn.com/s/UjiNVgYUXe",
-  "notes_url": "https://aka.doubaocdn.com/s/JRUdHseDMb",
+  "md5": "0d2c546f79d48328c6a7a726aa2da4e0",
+  "size": 230886253,
+  "cdn_url": "https://aka.doubaocdn.com/s/fAnVXKQO58",
+  "notes_url": "https://aka.doubaocdn.com/s/kLEOigarO0",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v42.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.42/mgss-17.2.1-etc-v42.apk"
+      "name": "mgss-17.2.1-etc-v43.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.43/mgss-17.2.1-etc-v43.apk"
     }
   ],
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.6.6.apk",
+    "name": "mgss-levi-driver-v2.6.7.apk",
     "tag": "driver-v2",
-    "version": "v2.6.6",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.6.apk",
-    "md5": "480b8374c051946d52412fb3aa115609",
-    "size": 219419264,
-    "notes": "v2.6.6：内嵌与核心 v42 一致的 runtime（bundle MD5 a05cdd458c25bd274b946cf3fbc16d68）与最新 lan_core.js（MD5 dae42e0663460b6510609f392e0de612）；保留 arm64-v8a / armeabi-v7a / x86_64 原生库与 NDK r28 libc++_shared.so。",
-    "cdn_url": "https://aka.doubaocdn.com/s/1DnkU5YFkD"
+    "version": "v2.6.7",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.7.apk",
+    "md5": "a24f0edc20d153803c581f9508f6e954",
+    "size": 219435648,
+    "notes": "v2.6.7：内嵌与核心 v43 一致的 runtime（bundle MD5 b298c2773fee1731d5b85b2b391572f7、classes2.dex MD5 2106d45c1f94…）与最新 lan_core.js（MD5 f4364d44674aaab07be3108ae37f0137）；新增 RECORD_AUDIO 权限与 EtcVoice 原生语音、持久 HTTP keep-alive 与 /api/cmd batch 合批；保留 arm64-v8a / armeabi-v7a / x86_64 原生库与 NDK r28 libc++_shared.so。",
+    "cdn_url": "https://aka.doubaocdn.com/s/MTYR4bRCmV"
   },
   "pc_desktop": {
-    "name": "mgss-etc-pc-v1.0.12-win64.zip",
-    "tag": "pc-v1.0.12",
-    "version": "v1.0.12",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.12/mgss-etc-pc-v1.0.12-win64.zip",
-    "md5": "a35722bce180f74430736a7b71c3db39",
-    "size": 140775365,
-    "notes": "PC 免登录版 v1.0.12（Windows x64 解压即玩）：同步 v42，新增炮台伤害倍率、修复加特林与部分物品不可用、冰雪喵喵魔盒 182 项全池（加特林全等级置顶）、新增全模式直启页；bundle MD5 befe0737bccf1508cacf88ab8bc507b9。",
-    "cdn_url": "https://aka.doubaocdn.com/s/7T8ziUUyF7"
+    "name": "mgss-etc-pc-v1.0.13-win64.zip",
+    "tag": "pc-v1.0.13",
+    "version": "v1.0.13",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.13/mgss-etc-pc-v1.0.13-win64.zip",
+    "md5": "744a8f1b0e2ce40243e578a9d6da6727",
+    "size": 140182667,
+    "notes": "PC 免登录版 v1.0.13（Windows x64 解压即玩）：同步 v43 全部联机修复——身份重名去重与房主/队员标签、15Hz 有序合批移动、淘汰播报与死亡同步、赠礼冻结结算与 txid 幂等、WebAudio 实时语音开麦；bundle MD5 ca94cb8277b83be97b65d6478ee3d267，lan_core.js MD5 f4364d44674aaab07be3108ae37f0137；main.js 放行麦克风权限；PE 文件版本 1.0.13.0。",
+    "cdn_url": "https://aka.doubaocdn.com/s/6gEHBVZl2b"
   }
 }
