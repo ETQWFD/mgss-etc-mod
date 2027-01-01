@@ -1,41 +1,41 @@
 {
-  "tag_name": "v17.2.1-etc.41",
-  "tag": "v17.2.1-etc.41",
-  "version": "v41",
-  "name": "猛鬼宿舍 ETC 修改版 v41（真实联机连接 / 房号输入 / 同步开局 / 权威时间同步 · 三端同步更新）",
-  "notes": "# 猛鬼宿舍 ETC 修改版 v41（真实联机连接 / 房号输入 / 同步开局 / 权威时间同步 · 三端同步更新）\n\nv41 针对电脑版、手机版、网页版反馈的“联机只是换了个皮肤/各自单机匹配”“局内时间与画面不同步”“加入房间只能搜索、不能输入房号”“局域网 connect ECONNREFUSED”等问题集中修复，三端共享同一份游戏脚本。\n\n## 1. 联机不再是换皮单机：跳过官方随机匹配，全员同步开局\n\n- 原版 `MatchingUI` 会每秒 70% 概率随机填 AI、各自等待不同时间后各自进局（这就是“匹配中 3s~7s 全是问号随机名字”和进局时间差的根源）。\n- 现在点击主菜单“开始游戏”后直接接管官方匹配控制器：清掉其随机 AI 定时器与假候选，不再点“开始匹配”走官方随机流程；房主与加入玩家先做 `flowReady` 握手，房主收齐所有真人（或 9 秒超时）后广播 `go`，两端在约 2 秒内同步进入同一局经典模式，各自获得独立房间与独立身体（房主 vuh 0、队员 vuh 1），不再出现同身体/空气人。\n\n## 2. 局内时间 / 倒计时 / 怪物 / 门 / 钱包权威同步\n\n- 房主快照补齐 `gpp`（倒计时）、`ghostActive`、`wallets` 字段；客户端停掉本地官方倒计时，完全由房主 20Hz 快照驱动：`gpp` 与顶部倒计时数字两端一致，归零时房主端提示并隐藏倒计时，客户端镜像“猎梦者进入了宿舍楼”。\n- 客户端镜像房主猎梦者、AI、房间、门、床状态；房主镜像客户端门升级（实测客户端门升 3 级/耐久变化同步到房主，房主改门耐久同步到客户端）。\n- 修复联机镜像钱包缺失：房主端对远端真人钱包改用 `wig.unf` 创建/读取，房主端跳过对远端镜像钱包的本地自动产币；赠礼结算时绕过保护，实测 C→H 赠 100、H→C 赠 50 两端钱包都准确加减并同步。\n\n## 3. 加入房间输入 / 真实连接修复\n\n- “加入房间·5 位房号”页现在可以直接输入：点击 5 位房号数字格弹出输入框，或直接键盘输入数字、退格删除、回车加入、Esc 返回；不再只能点“刷新附近房间”。\n- 附近房间列表点击改为“填入房号并重新现场搜索连接”，不再使用缓存地址直连；`lanJoinRoom` 每次加入都现场 UDP 发现 + 多候选端口重试。\n- 房主 TCP 端口从 45912 起顺序回退并跳过 UDP 发现端口，避免 TCP/UDP 同号冲突；房主端口被占用时自动换端口，大厅显示“房主直连地址 IP:端口 · TCP 监听正常:是/否”，加入页能发现实际端口，修复 `connect ECONNREFUSED 192.168.10.4:45912`。\n- 加入页错误提示移到按钮/发现列表下方，不再遮挡输入框与按钮。\n\n## 4. 构建与发布\n\n- 核心 APK：`mgss-17.2.1-etc-v41.apk`，230,869,869 B，MD5 `875abc1fff5165cf84762521744ecdb6`，versionCode 49 / versionName 17.2.1，签名校验通过；解包内 bundle 语法检查通过。\n- 驱动器：`mgss-levi-driver-v2.6.5.apk`，219,419,264 B，MD5 `9b46999800ffcfa7e062c189d37151e1`，versionCode 61 / versionName `17.2.1-v2.6.5`；内嵌与核心一致的 v41 runtime 与最新 `lan_core.js`（MD5 `dae42e0663460b6510609f392e0de612`）。\n- PC 免登录版：`mgss-etc-pc-v1.0.11-win64.zip`，140,765,468 B，MD5 `e7c62af4ee19bd8e2ccb150a27e58e28`；`app.asar` 已核对 package.json 1.0.11、lan_core.js、web/js/bundle.js（MD5 `228aec9008475331a6b5cc4a29a0d28e`），PE 文件版本 1.0.11.0。\n- 网页完整版：<https://etqwfd.github.io/mgss-etc-web/>，Service Worker 缓存 `mgss-etc-web-v41-20261230`，`play/js/bundle.js` 与 PC 一致（MD5 `228aec9008475331a6b5cc4a29a0d28e`），保留 v41 网页外壳/双层竖屏锁定。\n\n## 5. 验证与未实测边界\n\n- 已验证（本机双独立 Chromium + 两个真实 Node 联机内核进程，双端走 TCP/UDP）：创建/加入房间、手动键盘输入 5 位房号并加入、准备、房主开始后两端约 2 秒内同步进入经典对局且各自独立身体/房间（host vuh 0、client vuh 1）；双端倒计时/怪物位置一致、移动实时同步、聊天、金币双向赠礼到账、门升级双向同步；房主单独开始可正常进局。\n- 未实测边界：本构建机为 Linux 无 KVM/安卓真机，未做安卓真机安装与跨设备 Wi-Fi 联机实测；Windows exe 未在 Windows 实机启动（仅校验 asar 与 PE 版本资源）；纯静态网页没有 Node 后端时不能裸跑局域网联机房，需使用电脑版/安卓版，或在电脑运行 `helper/lan_core.js` 后让网页连接本机助手；网页版/手机浏览器若不运行本机原生桥或 helper，只能单机完整游玩。\n",
-  "apk": "mgss-17.2.1-etc-v41.apk",
-  "apkUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.41/mgss-17.2.1-etc-v41.apk",
-  "pcUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.11/mgss-etc-pc-v1.0.11-win64.zip",
+  "tag_name": "v17.2.1-etc.42",
+  "tag": "v17.2.1-etc.42",
+  "version": "v42",
+  "name": "猛鬼宿舍 ETC 修改版 v42（炮台伤害 / 加特林与物品修复 / 冰雪魔盒全池 / 全模式页 · 三端同步更新）",
+  "notes": "# 猛鬼宿舍 ETC 修改版 v42（炮台伤害 / 加特林与物品修复 / 冰雪喵喵魔盒全池 / 全模式页 · 三端同步）\n\nv42 针对「修改器缺少炮台伤害」「冰雪地图开喵喵魔盒选项太少」「加特林建造后不显示、不能用」「部分物品无法使用」「模式太少」等问题集中修复，电脑版、安卓版、网页版三端使用同一份 v42 游戏脚本。\n\n## 1. 修改器新增「炮台伤害倍率（×）」\n\n- 位置：ETC 修改器 →「对局」标签页第 9 行「炮台伤害倍率（×，全炮台）」。\n- 原理：在子弹命中结算入口（命中怪物/建筑 `xaf`、撞墙障碍 `hhu`）对**归属于己方玩家的子弹**统一乘算 `window.__ETC_TURRET_DMG__`，结算后立即还原原值，不重复叠加。\n- 适用：全部己方炮台，包括加特林、双管炮台、奇葩枪、机甲、瞭望台、普通炮台等；默认 1 = 原版伤害；填 2 = 双倍，填 0.5 = 减半；保存到本机存档 `ETC_TURRET_DMG_V1`，对局中实时生效，升级后仍保持倍率。\n\n## 2. 修复加特林「无法显示、无法使用」的真正原因\n\n- 根因：原版**剧情/冰雪等模式**的 `cms.ydi` 只查询 `iiz` 基础表（仅 at/bed/door/game/mine/watchtower/reparations/iron/dustbin/chrysanthemum），连 `gatling` 都没有；建造加特林时取不到配置 → `Build` 不会调用 `evh` → 实体被建出来但 `cmsChildren=0`、`yxc=null`、模型与数值都不存在，表现就是「不显示、不能用」。\n- 修复：`cms.ydi` 查不到时按「冰雪专用表 `bto` → 原版完整等级表 `izo`」回退，使用的都是原版真实等级数据（加特林 1–13 级等）；另外对加特林 `nh.evh` 增加显示兜底（强制 `cms`/`kvo`/当前等级贴图可见，并延迟 0.5s/1.5s 复检）。\n- 结果（本机冰雪地图实测）：放置 `gatling_1` 后 `vuh=0`、`cmsChildren=1`、`yxc=1.2`、`rtx=4`、`kvo 219×219`、`gZ[0].skin=build/gatling_1.png, visible=true`，可正常显示与开火。\n\n## 3. 修复部分物品无法使用\n\n- 同上的 `ydi` 回退同时修复冰雪/剧情等模式里 `doubleAt`、`popsicle`、`boulder`、`moneystone` 等 `ckj` 物品以及加特林等炮台取不到配置的问题；不再出现「未知情况吞噬了你的发育」提示。\n- 修复 ET 盲盒卡片页放置时取 `ctx.bm._map` 为空、全部提示「当前版本建造接口不可用」的问题：改用 `etcResolveMapApi()`（从 `etcGetGameMap()._map` 等取真实地图 API）。\n- 修正地图页剧情地图快捷按钮错标：真实剧情地图为 2 冰雪 / 3 苔藓 / 11 一网打尽 / 10 回收伥鬼 / 12 可防可控 / 5 强行变卖 / 6 帮你花钱 / 7 只能活一个（原版没有 map4/map8 剧情图，已移除）。\n\n## 4. 冰雪地图喵喵魔盒自选池：32 项 → 182 项全物品池\n\n- 原版冰雪地图 `ckj` 只有 32 项且不含加特林；现在自选窗口改为「原 ckj 项 + 全部合法魔盒物品（与修勾魔盒同池，182 项）」。\n- 加特林 1–13 级全部等级**置顶显示**，打开第 1 页即可看到；保留搜索（中文名/英文 ID）、翻页、取消不消耗。\n- 选择原 ckj 之外的物品时，临时把该 key 追加进 `ckj` 末尾再调用原版 `lky`/`jty` 建造，建造后立刻还原 `ckj`，不改动原版池数据。\n- 本机实测（冰雪地图）：自选 `gatling_1`、`doubleAt_13`、`icehockey_1` 均放置成功；`gatling_1` 正常显示并带真实伤害。\n\n## 5. 新增「模式」页：全部真实玩法集中直启\n\n- ETC 修改器左侧新增「模式」标签页，集中列出游戏内真实存在的模式/地图：\n  - 经典模式；剧情 · 冰雪 2、苔藓 3、一网打尽 11、回收伥鬼 10、可防可控 12、强行变卖 5、帮你花钱 6、只能活一个 7；\n  - 猎梦者模式（原版）、猎梦者 · 彻底疯狂（map21 覆盖）；\n  - 伥鬼与天使、伥鬼与天使 · 火力不足（map20 覆盖）；\n  - 七怪夜谈（7 张地图）、森林有鬼（免 18:00–22:00 时段限制直接进入匹配）、孙小美不能死；\n  - 局域网联机大厅（最多 6 位真人）。\n- 解锁剧情/猎梦者/伥鬼与天使地图列表中的全部地图卡片（原版第 6 列解锁位全部置 1），点任意卡片都能选；`TrollMap`/`PuppetMap` 开始按钮允许任意已解锁卡片并写入对应地图覆盖。\n- 诚实说明：原版「双人模式」只有「程序猿正在疯狂开发」占位提示、没有实际双人玩法，本版不伪造；真人联机请用「局域网联机大厅」。\n\n## 6. 版本号与界面\n\n- 修改器标题、侧边栏、更新弹窗版本统一为 **ETC v42**（修复 v41 标题 v41/侧栏 v40/弹窗当前版本 v40 不一致）。\n- 「对局」页压缩为 10 行布局，新增炮台伤害行并修正说明文字截断。\n\n## 7. 构建与发布\n\n- 安卓核心：`mgss-17.2.1-etc-v42.apk`，230,869,869 B，MD5 `9d602f1c77f56e5ae4f92ac1735c49bb`，versionCode 50 / versionName 17.2.1，签名校验通过；解包内 bundle 与 `gamejs/6ab7299a.mod.js` 完全一致（MD5 `a05cdd458c25bd274b946cf3fbc16d68`）。\n- 驱动器：`mgss-levi-driver-v2.6.6.apk`，219,419,264 B，MD5 `480b8374c051946d52412fb3aa115609`，versionCode 62 / versionName `17.2.1-v2.6.6`；`assets/etc_runtime.zip` 内嵌与核心一致的 v42 bundle/filetable 与最新 `lan_core.js`（MD5 `dae42e0663460b6510609f392e0de612`），保留 arm64-v8a / armeabi-v7a / x86_64。\n- PC 免登录版：`mgss-etc-pc-v1.0.12-win64.zip`，140,775,365 B，MD5 `a35722bce180f74430736a7b71c3db39`；`app.asar` 内 package.json 1.0.12、`web/js/bundle.js`（MD5 `befe0737bccf1508cacf88ab8bc507b9`）、`lan_core.js` 已同步；PE 文件版本 1.0.12.0。\n- 网页完整版：<https://etqwfd.github.io/mgss-etc-web/>，Service Worker 缓存 `mgss-etc-web-v42-20270101`，外壳版本行「v42 全面修订 2027-01-01」，`play/js/bundle.js` MD5 `befe0737bccf1508cacf88ab8bc507b9`，保留竖屏保护与全屏锁定。\n\n## 8. 验证与未实测边界\n\n- 已在云主机 Chromium 实测：主界面/修改器 v42 面板/对局页炮台伤害显示与保存（`__ETC_GET_TURRET_DMG__()` → mult 5，`installed:true, names:[\"xaf\",\"hhu\"]`，localStorage `ETC_TURRET_DMG_V1=5`）；模式页「剧情 · 冰雪地图 2」→ 剧情地图选择（全部卡片已解锁）→ 匹配 → 进入冰雪地图（mode=Plot 3, map override 2）；冰雪地图内自选池共 182 项含加特林 1–13 级，`gatling_1` 放置后正常显示（cmsChildren 1、yxc 1.2、gZ[0] visible、kvo 219×219）；`doubleAt_13`、`icehockey_1` 放置成功；「森林有鬼」按钮直接进入森林有鬼匹配界面（显示“森林有鬼 匹配中”），不再受时段限制。\n- 未实测边界：本构建机为 Linux 无 KVM/安卓真机，未做安卓真机安装与跨设备 Wi-Fi 联机实测；Windows exe 未在 Windows 实机启动（仅校验 asar 与 PE 版本资源 1.0.12.0）；纯静态网页没有 Node 后端时不能裸跑局域网联机房，需使用电脑版/安卓版，或在电脑运行 `helper/lan_core.js` 后让网页连接本机助手。\n",
+  "apk": "mgss-17.2.1-etc-v42.apk",
+  "apkUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.42/mgss-17.2.1-etc-v42.apk",
+  "pcUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.12/mgss-etc-pc-v1.0.12-win64.zip",
   "webUrl": "https://etqwfd.github.io/mgss-etc-web/",
-  "md5": "875abc1fff5165cf84762521744ecdb6",
+  "md5": "9d602f1c77f56e5ae4f92ac1735c49bb",
   "size": 230869869,
-  "cdn_url": "https://aka.doubaocdn.com/s/o7ra5SQN5M",
-  "notes_url": "https://aka.doubaocdn.com/s/uMVBWGc4Dn",
+  "cdn_url": "https://aka.doubaocdn.com/s/UjiNVgYUXe",
+  "notes_url": "https://aka.doubaocdn.com/s/JRUdHseDMb",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v41.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.41/mgss-17.2.1-etc-v41.apk"
+      "name": "mgss-17.2.1-etc-v42.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.42/mgss-17.2.1-etc-v42.apk"
     }
   ],
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.6.5.apk",
+    "name": "mgss-levi-driver-v2.6.6.apk",
     "tag": "driver-v2",
-    "version": "v2.6.5",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.5.apk",
-    "md5": "9b46999800ffcfa7e062c189d37151e1",
+    "version": "v2.6.6",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.6.apk",
+    "md5": "480b8374c051946d52412fb3aa115609",
     "size": 219419264,
-    "notes": "v2.6.5：内嵌与核心 v41 一致的 runtime（bundle MD5 50b204e4f2b37669490fd1f2b43a1394）与最新 lan_core.js（端口冲突回退、world 快照补充倒计时/钱包/怪物激活状态）；保留 arm64-v8a / armeabi-v7a / x86_64 原生库与 NDK r28 libc++_shared.so。",
-    "cdn_url": "https://aka.doubaocdn.com/s/qzoMKsZUIU"
+    "notes": "v2.6.6：内嵌与核心 v42 一致的 runtime（bundle MD5 a05cdd458c25bd274b946cf3fbc16d68）与最新 lan_core.js（MD5 dae42e0663460b6510609f392e0de612）；保留 arm64-v8a / armeabi-v7a / x86_64 原生库与 NDK r28 libc++_shared.so。",
+    "cdn_url": "https://aka.doubaocdn.com/s/1DnkU5YFkD"
   },
   "pc_desktop": {
-    "name": "mgss-etc-pc-v1.0.11-win64.zip",
-    "tag": "pc-v1.0.11",
-    "version": "v1.0.11",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.11/mgss-etc-pc-v1.0.11-win64.zip",
-    "md5": "e7c62af4ee19bd8e2ccb150a27e58e28",
-    "size": 140765468,
-    "notes": "PC 免登录版 v1.0.11（Windows x64 解压即玩）：同步 v41 真实联机连接、加入页手动输入房号、全员同步开局、权威时间/怪物/门/钱包同步修复。",
-    "cdn_url": "https://aka.doubaocdn.com/s/A5J7CReHCp"
+    "name": "mgss-etc-pc-v1.0.12-win64.zip",
+    "tag": "pc-v1.0.12",
+    "version": "v1.0.12",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.12/mgss-etc-pc-v1.0.12-win64.zip",
+    "md5": "a35722bce180f74430736a7b71c3db39",
+    "size": 140775365,
+    "notes": "PC 免登录版 v1.0.12（Windows x64 解压即玩）：同步 v42，新增炮台伤害倍率、修复加特林与部分物品不可用、冰雪喵喵魔盒 182 项全池（加特林全等级置顶）、新增全模式直启页；bundle MD5 befe0737bccf1508cacf88ab8bc507b9。",
+    "cdn_url": "https://aka.doubaocdn.com/s/7T8ziUUyF7"
   }
 }
