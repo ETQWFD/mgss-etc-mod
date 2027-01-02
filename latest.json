@@ -1,41 +1,41 @@
 {
-  "tag_name": "v17.2.1-etc.43",
-  "tag": "v17.2.1-etc.43",
-  "version": "v43",
-  "name": "猛鬼宿舍 ETC 修改版 v43（联机真实同步修订 · 真实语音开麦 · 三端同步）",
-  "notes": "# 猛鬼宿舍 ETC 修改版 v43（局域网联机真实同步修订 · 真实语音开麦 · 三端同步）\n\nv43 针对两手机实机录屏反馈集中修复：两边都叫「玩家585」像同一个人、角色移动不同步、淘汰/击杀没有同步、赠送金币异常、开麦只是文字或录音。电脑版、安卓核心、安卓驱动器、网页版均使用同一份 v43 脚本与 v43 联机内核。\n\n## 1. 联机身份：重名自动去重 + 房主/队员角色标识\n\n- 以前局域网成员直接使用各自昵称，两台手机都叫「玩家585」时，聊天、送礼、玩家标签完全分不清谁是谁。\n- v43 在联机服务端统一分配唯一昵称：重名自动追加 `·2`、`·3`…（最多 10 字），并通过 `roomState`、新增的 `renamed` 事件与改名回执同步；客户端收到后自动保存新昵称并提示「房间内昵称重复，已自动分配：X」。\n- 玩家标签、聊天记录、送礼按钮、系统播报统一显示「昵称 · 房主 / 昵称 · 队员N」，并按成员 id 区分颜色；聊天与送礼面板始终显示带角色的唯一称呼。\n\n## 2. 移动同步：15Hz 有序合批上报\n\n- 原版联机 tick 隔帧上报（约 7.5Hz），网页端信号并发出站会乱序，两人同时移动时位置互相覆盖或延迟。\n- v43 玩家状态每 66ms 上报一次（15Hz），信号进入有序队列 `lanNet.sigQ`，按批 24 条串行发送；安卓原生桥重写为 `ThreadLocal` HTTP/1.1 keep-alive（队列 256、24 条/批调用 `/api/cmd batch`），避免每次信号新建连接。\n- 远端继续使用 0.62 插值平滑；浏览器双端实测：房主向左移动后 x=1008，队员端看到房主远端实体 x 精确为 1008；队员向上移动后 y=1048，房主端同样精确为 1048，标签跟随。\n\n## 3. 淘汰播报：谁淘汰了谁，两端同时可见\n\n- 原版真人死亡后角色引用被清空，旧同步逻辑直接提前返回，死亡状态根本没有上报。\n- v43 新增房主权威死亡检测 `lanHostDetectDeaths` 与 `lanHostAnnounceElim`：房主 tick 比对远端实体死亡状态，广播 `evt name=elim`；客户端收到后统一显示：\n  - 顶部 4 秒「☠ 淘汰播报：猎梦者 淘汰了 队员1 玩家585·2」横幅；\n  - 屏幕提示与聊天系统消息；\n  - 已淘汰列表（最多 8 条）；\n  - 立即隐藏被淘汰玩家的头顶标签与远端实体。\n- 修复死亡后原版 `uru` 清空导致的上报中断：已死亡的本地玩家在 early-return 分支仍持续补发 `alive:false` 的玩家状态，并使用最后一份有效状态兜底；房主死亡会主动广播，自己死亡或队友死亡两端都能同步。\n- 双浏览器实测：房主淘汰队员后队员端 0.5 秒内弹出播报；队员自行死亡（死亡后角色清空）房主端立即收到同一播报；房主自行死亡客户端同样收到播报。\n\n## 4. 赠礼：货币校验、冻结结算、幂等防重复加减\n\n- 队员点击赠送后立即冻结 `lanPendingAmount`，不预扣余额，也不提前改镜像钱包；生成唯一 `txid`（g+时间 36 进制+随机）。\n- 超过 2.2 秒未收到结果会用同一 `txid` 重发，20 秒仍失败则取消冻结并提示未扣款；房主端 `lanHostProcessGift` 以 `giftResults[txid]` 幂等处理，重复请求只重播同一 `giftDone`。\n- 只有结算成功才真正扣款/加款；`giftDone` 事件按 `giftSeen[txid]` 去重，客户端只对自己的扣款和收款各入账一次；房主只提示不重复动钱包。\n- 房主镜像钱包增加修订号 `wrev`：只有更新版本的状态包才能更新镜像余额，杜绝过期快照回滚余额或刷币。余额不足的赠送自动失败并取消冻结。\n- 双浏览器实测：队员向房主赠 1000 金币，0.15 秒内扣 1000、房主镜像同步；反向赠 50 蜜露双方一致；同一 `txid` 连发 3 次只扣一次、只加一次。\n\n## 5. 开麦：局域网真实语音，不是文字也不是先录音后发送\n\n- 新增语音信号 `voice`（WebSocket 二进制帧不支持时经 HTTP 信号通道传输，单包 PCM 数据 ≤16000 字符 base64），服务端广播 `evt kind=voice`，不写入聊天记录。\n- 网页端：`getUserMedia` 采集麦克风 + `AudioContext` + `ScriptProcessor` 降采样到 16k 单声道 PCM16，约每 100ms 发送一包；接收端用 `AudioBufferSourceNode` 排程连续播放。需 HTTPS 或 localhost 安全上下文才能申请麦克风权限。\n- 安卓端：新增原生 `EtcVoice`（`AudioRecord` 16k 单声道 PCM16，100ms 分包 base64，`AudioTrack` 播放队列），`start` 时通过 Activity 申请 `RECORD_AUDIO`，核心 APK 与驱动器 APK 均已声明该权限；`EtcNodeTransport` 重写为持久 keep-alive 连接并合批发送，`EtcNodeBridge` 缓存从 160 提升到 220、pull 28→36。\n- 聊天面板改为「局域网连麦 · 实时语音开麦」，新增语音状态栏与「🎙 开麦 / ■ 闭麦」大按钮；快捷短语与自定义文字发言保留为辅助；关闭面板、打开送礼面板自动闭麦。\n- 双浏览器（Chromium + 模拟麦克风设备）实测：房主开麦后持续发送语音块，队员端收到并统计 `recvChunks`；双方先后开麦双向均通过；导出截图可见新面板与开麦状态。\n\n## 6. 版本号与既有功能\n\n- 修改器标题、版本行、大厅底部与网页外壳统一为 **v43**；v42 的炮台伤害倍率、加特林/物品修复、冰雪喵喵魔盒 182 项全池、全模式页全部保留。\n- 联机传输层保留 TCP/UDP 发现与房间回退端口 45912–45932（跳过 UDP 发现口 45913）；大厅显示实际 IP:端口，防火墙按此放行。\n\n## 7. 构建与发布\n\n- 安卓核心：`mgss-17.2.1-etc-v43.apk`，230,886,253 B，MD5 `0d2c546f79d48328c6a7a726aa2da4e0`，versionCode 51 / versionName 17.2.1，含 `RECORD_AUDIO` 权限，签名校验通过；解包内 bundle 与 `gamejs/6ab7299a.mod.js` 一致（MD5 `b298c2773fee1731d5b85b2b391572f7`），`classes2.dex` 含 `EtcVoice`/`EtcNodeTransport`/`EtcNodeBridge`（MD5 `2106d45c1f94…`）。\n- 驱动器：`mgss-levi-driver-v2.6.7.apk`，219,435,648 B，MD5 `a24f0edc20d153803c581f9508f6e954`，versionCode 63 / versionName `17.2.1-v2.6.7`，含 `RECORD_AUDIO`；`assets/etc_runtime.zip` 内嵌与核心一致的 v43 bundle、`classes2.dex`，并携带最新 `lan_core.js`（MD5 `f4364d44674aaab07be3108ae37f0137`）。\n- PC 免登录版：`mgss-etc-pc-v1.0.13-win64.zip`，140,182,667 B，MD5 `744a8f1b0e2ce40243e578a9d6da6727`；`app.asar` 内 package.json 为 1.0.13，`web/js/bundle.js`（MD5 `ca94cb8277b83be97b65d6478ee3d267`）、`lan_core.js`（`f4364d44674aaab07be3108ae37f0137`）与网页版一致；`main.js` 已放行 `media/audioCapture/microphone` 权限；PE 文件版本 1.0.13.0。\n- 网页完整版：<https://etqwfd.github.io/mgss-etc-web/>，Service Worker 缓存 `mgss-etc-web-v43-20270101`，外壳版本行「v43 联机真实同步修订 2027-01-01」，`play/js/bundle.js` MD5 `ca94cb8277b83be97b65d6478ee3d267`，保留竖屏保护与双击全屏锁定。\n\n## 8. 验证与未实测边界\n\n- 已在云主机 Chromium 用两个独立浏览器上下文（模拟麦克风设备）实测：重名自动变为 `玩家585·2` 且标签为「玩家585·房主」「玩家585·2·队员1」；双方移动坐标精确同步；双向语音持续收发（发送/接收块数持续增长）；双向赠礼与重复 `txid` 幂等；房主淘汰队员、队员自行淘汰、房主自行淘汰三种情况两端均收到淘汰播报并隐藏死亡标签；`__ETC_LAN_STATE__` 中 `applyCount`/`snapshotSeq`/`worldSendCount` 持续增长。\n- 未实测边界：本构建机为 Linux 云主机，无安卓真机与 Windows 实机，未做两台安卓手机跨设备 Wi-Fi 实机复测；安卓 `EtcVoice` 完成了 Java 编译、dex 打包、APK 内类与权限校验，但未在真机实测录音/播放权限弹窗与声音延迟；Windows exe 仅校验 asar 与 PE 版本资源，未在 Windows 实机启动；纯静态网页没有 Node 后端时不能裸跑联机房，需使用安卓版/电脑版，或在电脑运行 `helper/lan_core.js` 后让网页连接本机助手；网页麦克风需要 HTTPS/localhost 安全上下文。\n",
-  "apk": "mgss-17.2.1-etc-v43.apk",
-  "apkUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.43/mgss-17.2.1-etc-v43.apk",
-  "pcUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.13/mgss-etc-pc-v1.0.13-win64.zip",
+  "tag_name": "v17.2.1-etc.44",
+  "tag": "v17.2.1-etc.44",
+  "version": "v44",
+  "name": "猛鬼宿舍 ETC 修改版 v44（房主唯一地图 / 中央集合自由选房 / 联机全面修复 · 三端同步）",
+  "notes": "# 猛鬼宿舍 ETC 修改版 v44（房主唯一权威地图 · 中央集合自由选房 · 联机全面修复 · 三端同步）\n\nv44 针对两台手机联机时“像是两局游戏/两张地图/各自已在床上”的问题重做了联机开局与选房流程：**由房主服务端生成唯一权威地图，队员直接加入同一局；所有真人从地图正中间集合点出生，自由移动挑选空房间后自己上床**，而不是开局被传送进固定房间或直接上床。PC、安卓核心、安卓驱动器、网页版全部同步到同一份 v44 脚本与联机内核。\n\n## 1. 服务端唯一地图：两端不再各生成一张图\n\n- `lan_core.js` 房间状态新增权威地图 `map`（地图 id / 种子 / 集合点 / 全部房间床与门的布局 / 地图哈希）和房间认领表 `roomClaims`，并随房间状态与快照下发。\n- 房主开局后采集本局官方地图的房间布局，发送 `mapInit`（仅接受房主）；服务端校验房间数量、坐标范围与集合点安全范围（异常回退到标准中央集合点 `2025,1935`），更新 `start.map` 并广播 `mapInit` + 房间状态，日志 `ETC LAN host publish map ...`。\n- 队员收到 `mapInit` 后校验并应用本地床/门坐标（日志 `ETC LAN map applied ... mismatchFixed=N`），未选房真人重新对齐集合点；`__ETC_LAN_TEST__.mapInfo()` 可查看 `mapReady / mapMismatch / mapHash`。双端地图哈希一致，彻底避免“房主和队员是两张图、两个房间位置不一样”。\n\n## 2. 中央集合与自由移动选房：不再传送进房 / 不再开局直接上床\n\n- 删除 v43 开局按席位固定分房、调用 `lanPrepareHumanRooms / lanEnterMyRoom` 传送进房的逻辑；`hostStart` 中真人房间号初始为 `-1`。\n- 所有真人出生在服务端地图中央集合点，按座位左右错开 48px、上下错开 14px，彼此可见；开局后在地图走廊中央正常用摇杆/WASD 移动，一起走进走廊挑选心仪房间。\n- 「上床」仍走官方交互链（靠近空床出现交互→点头像上床）；未选房时角色保持站立在中央，不预分配床、不隐形、不锁移动。\n- 本地玩家真正上床后，客户端向房主发送 `roomClaim {vuh}`；1.5 秒未确认会自动重试同一房间。页内顶部任务条在成功上床后正常变为「领取」。\n\n## 3. 选房先到先得、AI 占房冲突处理与选房回退\n\n- 服务端 `roomClaim` 先到先得：同一房间同时被两人认领时只接受第一份；同一个人换房会自动释放旧房间；成功后广播 `roomClaimed` 并立即推送快照。\n- 房主收到 `roomClaimed` 后核验该房间是否已被其他真人或 AI 占用：\n  - 被其他真人占用 → 发送 `roomClaimReject` 并回滚；\n  - 被 AI 瞄准但尚未入睡 → 自动把该 AI 的目标重定向到其他空房（日志 `ETC LAN AI retarget ...`），真人正常入住；\n  - AI 已经睡在床上 → 以「该房间已被 AI 入住，请换一间空房」拒绝。\n- 客户端被拒绝后执行 `lanForceWakeLocal`：恢复床可上床状态、调用官方起床逻辑、清空本地房间归属、把真人送回地图中央集合点，可立即重新选房。\n- 修复回退后被旧世界快照重新写回旧房间号的问题：世界 `humans` 按真人稳定 id 同步权威 `vuh`（含 -1 回退值），未确认的远端实体不再污染 `ent.vuh`；修复刚上床瞬间旧快照把客户端自己的床 `open` 关掉的问题。\n\n## 4. 真人标签与显示/可用性修复\n\n- 真人头顶标签改为按稳定成员 id 建键（不再按房间号），未选房 `vuh=-1`、换房、起床回退、淘汰后都能正确显示/跟随/隐藏。\n- 走动与中央集合阶段标签贴在角色头顶并上下错开（`95 + slot%3*46`），不被顶部任务条挡住、两人同屏不重叠；躺床后仍锚定床位。\n- 保留并同步 v42/v43 修复：修改器「对局」页可调 **炮台伤害倍率**（己方全炮台命中乘算，1=原版，实时生效并保存）；**加特林及冰雪/剧情地图物品显示与使用修复**（完整等级表回退、建造后强制可见可用）；冰雪/喵喵魔盒 **182 项全物品池**（加特林 1-13 级置顶）；**全模式页**与全部地图卡片解锁；15Hz 有序合批移动、淘汰播报、赠礼冻结+txid 幂等结算、真实语音开麦（WebAudio/安卓 `EtcVoice`）全部保留。\n- 大厅说明与版本行更新为 v44，提示全员进入房主生成的同一张地图、中央集合自由选房。\n\n## 5. 三端版本与构建信息\n\n- **安卓核心**：`mgss-17.2.1-etc-v44.apk`，230,902,637 B，MD5 `690eb7fa3d88ffad3a0dbba36fbfb819`，versionCode 52 / versionName 17.2.1，tag `v17.2.1-etc.44`；含 `RECORD_AUDIO`；内嵌 bundle MD5 `3bc5492643d04a6f1d78b6a71289fb13`、`lan_core.js` MD5 `fc458c5bc67255f47ecc73d57b561d09`，签名证书 MD5 `641658e2de3daf7beca2f2d911703001`（可直接覆盖安装旧 ETC 版）。\n- **安卓驱动器**：`mgss-levi-driver-v2.6.8.apk`，219,452,032 B，MD5 `3f369ac9445ece2b7f7544744ed797db`，versionCode 64 / versionName `17.2.1-v2.6.8`，tag `driver-v2`；`assets/etc_runtime.zip` 内嵌与核心一致的 v44 bundle 与 v44 `lan_core.js`，保留 arm64-v8a / armeabi-v7a / x86_64 三架构与 `RECORD_AUDIO`/`EtcVoice`。\n- **PC 免登录版**：`mgss-etc-pc-v1.0.14-win64.zip`，140,796,633 B，MD5 `8f20a53a88dc55655638576a929dfda7`，tag `pc-v1.0.14`；`app.asar` 内 package.json 1.0.14、bundle.js MD5 `517345de19e2f36e6891f4e402720f1b`、lan_core.js MD5 `fc458c5bc67255f47ecc73d57b561d09`；PE 文件版本 1.0.14.0；已移除 `.exe.bak`。\n- 同步修正内置版本号 `ETC_BUILD_VERSION = 44`：修改器侧栏/检查更新显示当前为 v44，不再把 v44 误判为需要更新的远端版本；网页、PC、核心、驱动器内嵌 bundle 均包含该常量。\n- **网页完整版**：<https://etqwfd.github.io/mgss-etc-web/>，GitHub `ETQWFD/mgss-etc-web` commit `cb5a40a90642f1f1086eeee1bd9d633312837994`，Service Worker 缓存 `mgss-etc-web-v44-20270102`，外壳版本行「v44 房主唯一地图 · 中央集合自由选房 2027-01-02」，`play/js/bundle.js` MD5 `517345de19e2f36e6891f4e402720f1b`，`helper/lan_core.js` MD5 `fc458c5bc67255f47ecc73d57b561d09`，保留竖屏保护/全屏竖屏锁定。\n\n## 6. 验证与未实测边界\n\n- 云主机 Chromium 双独立浏览器上下文 + 两个 Node 联机内核实测（无控制台 Error）：\n  - 出生与同图：房主 `(2001,1935)`、队员 `(2049,1949)`，双方 `spawn={x:2025,y:1935}`、`mapReady=true`、`mapMismatch=0`、`mapHash=98176b85` 完全一致，截图可见中央集合两人与错开的真人标签。\n  - 移动同步：队员左移 10 次 `(2049,1949)→(1998,1949)`，房主端远端实体实时为 `(1998,1949)`。\n  - 自由选房：房主选 4 号房成功并躺床；队员尝试 4 号被本地占房守卫拦截；队员选 7 号房，房主把原目标为 7 的 AI「老六」重定向到 1 号房并接受认领；双方镜像中 4/7 号床均为占用，客户端能看到房主已入住 4 号。\n  - AI 占房冲突回退：强制 AI 先睡 6 号房 → 队员普通选 6 号被守卫拦截；绕过守卫强发 claim → 房主以「该房间已被 AI 入住，请换一间空房」拒绝 → 服务端回滚 → 队员被强制起床回中央 `(2049,1949)`、`vuh=-1`；随后正常选 7 号成功。\n  - 既有能力：产币与钱包增长；队员向房主赠 2 金币双方余额一致并播报；淘汰播报同步且死亡标签隐藏；顶部任务条上床后为「领取」。\n- 未实测边界：构建机为 Linux 云主机，无安卓真机与 Windows 实机，未做两台安卓手机跨设备 Wi-Fi 实机复测；APK/驱动器完成重打包签名、版本/权限/内嵌文件一致校验，Windows 仅校验 asar/PE 未实机启动；纯静态网页不能裸跑联机房，网页联机需电脑版/安卓版或在电脑运行 `helper/lan_core.js`；网页麦克风需 HTTPS/localhost。\n",
+  "apk": "mgss-17.2.1-etc-v44.apk",
+  "apkUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.44/mgss-17.2.1-etc-v44.apk",
+  "pcUrl": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.14/mgss-etc-pc-v1.0.14-win64.zip",
   "webUrl": "https://etqwfd.github.io/mgss-etc-web/",
-  "md5": "0d2c546f79d48328c6a7a726aa2da4e0",
-  "size": 230886253,
-  "cdn_url": "https://aka.doubaocdn.com/s/fAnVXKQO58",
-  "notes_url": "https://aka.doubaocdn.com/s/kLEOigarO0",
+  "md5": "690eb7fa3d88ffad3a0dbba36fbfb819",
+  "size": 230902637,
+  "cdn_url": "https://aka.doubaocdn.com/s/4qje3nfdfP",
+  "notes_url": "https://aka.doubaocdn.com/s/fH2tmstiE0",
   "assets": [
     {
-      "name": "mgss-17.2.1-etc-v43.apk",
-      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.43/mgss-17.2.1-etc-v43.apk"
+      "name": "mgss-17.2.1-etc-v44.apk",
+      "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/v17.2.1-etc.44/mgss-17.2.1-etc-v44.apk"
     }
   ],
   "driver_v2": {
-    "name": "mgss-levi-driver-v2.6.7.apk",
+    "name": "mgss-levi-driver-v2.6.8.apk",
     "tag": "driver-v2",
-    "version": "v2.6.7",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.7.apk",
-    "md5": "a24f0edc20d153803c581f9508f6e954",
-    "size": 219435648,
-    "notes": "v2.6.7：内嵌与核心 v43 一致的 runtime（bundle MD5 b298c2773fee1731d5b85b2b391572f7、classes2.dex MD5 2106d45c1f94…）与最新 lan_core.js（MD5 f4364d44674aaab07be3108ae37f0137）；新增 RECORD_AUDIO 权限与 EtcVoice 原生语音、持久 HTTP keep-alive 与 /api/cmd batch 合批；保留 arm64-v8a / armeabi-v7a / x86_64 原生库与 NDK r28 libc++_shared.so。",
-    "cdn_url": "https://aka.doubaocdn.com/s/MTYR4bRCmV"
+    "version": "v2.6.8",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/driver-v2/mgss-levi-driver-v2.6.8.apk",
+    "md5": "3f369ac9445ece2b7f7544744ed797db",
+    "size": 219452032,
+    "notes": "v2.6.8：内嵌与核心 v44 一致的 runtime（bundle MD5 3bc5492643d04a6f1d78b6a71289fb13、内置版本号 ETC_BUILD_VERSION=44）与 v44 lan_core.js（MD5 fc458c5bc67255f47ecc73d57b561d09）；含房主唯一地图 mapInit、中央集合自由选房 roomClaim、AI 占房冲突重定向/拒绝与起床回退；保留 RECORD_AUDIO、EtcVoice 原生语音、三架构原生库与 NDK r28 libc++_shared.so。",
+    "cdn_url": "https://aka.doubaocdn.com/s/HuJkQShk1V"
   },
   "pc_desktop": {
-    "name": "mgss-etc-pc-v1.0.13-win64.zip",
-    "tag": "pc-v1.0.13",
-    "version": "v1.0.13",
-    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.13/mgss-etc-pc-v1.0.13-win64.zip",
-    "md5": "744a8f1b0e2ce40243e578a9d6da6727",
-    "size": 140182667,
-    "notes": "PC 免登录版 v1.0.13（Windows x64 解压即玩）：同步 v43 全部联机修复——身份重名去重与房主/队员标签、15Hz 有序合批移动、淘汰播报与死亡同步、赠礼冻结结算与 txid 幂等、WebAudio 实时语音开麦；bundle MD5 ca94cb8277b83be97b65d6478ee3d267，lan_core.js MD5 f4364d44674aaab07be3108ae37f0137；main.js 放行麦克风权限；PE 文件版本 1.0.13.0。",
-    "cdn_url": "https://aka.doubaocdn.com/s/6gEHBVZl2b"
+    "name": "mgss-etc-pc-v1.0.14-win64.zip",
+    "tag": "pc-v1.0.14",
+    "version": "v1.0.14",
+    "browser_download_url": "https://github.com/ETQWFD/mgss-etc-mod/releases/download/pc-v1.0.14/mgss-etc-pc-v1.0.14-win64.zip",
+    "md5": "8f20a53a88dc55655638576a929dfda7",
+    "size": 140796633,
+    "notes": "PC 免登录版 v1.0.14（Windows x64 解压即玩）：同步 v44 全部联机修复——房主服务端唯一地图 mapInit 与校验、全员中央集合点出生、自由移动选房与 roomClaim 先到先得、AI 占房冲突重定向/拒绝与强制起床回中央、按稳定 id 的真人标签错开显示；bundle MD5 517345de19e2f36e6891f4e402720f1b、lan_core.js MD5 fc458c5bc67255f47ecc73d57b561d09、内置 ETC_BUILD_VERSION=44；PE 文件版本 1.0.14.0。",
+    "cdn_url": "https://aka.doubaocdn.com/s/CmxMYcDXrK"
   }
 }
